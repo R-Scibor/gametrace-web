@@ -644,7 +644,9 @@ export function LandingPage() {
                         className={styles.clientBtn}
                         disabled
                       >
-                        {apkAvailable === null ? t('clients.app.checking') : t('clients.app.download')}
+                        {apkAvailable === null && typeof window !== 'undefined'
+                          ? t('clients.app.checking')
+                          : t('clients.app.download')}
                       </Button>
                       {apkAvailable === false ? (
                         <span className={styles.soonBadge}>{t('clients.app.soon')}</span>
