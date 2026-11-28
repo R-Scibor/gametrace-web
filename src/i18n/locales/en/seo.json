@@ -1,0 +1,27 @@
+{
+  "welcome": {
+    "title": "GameTrace | Automatic Game Session Tracker & Analytics",
+    "description": "Track gaming sessions automatically via Discord Rich Presence. Voice logging, IGDB library, activity heatmaps, and analytics on Web and Android."
+  },
+  "download": {
+    "title": "Download Android App | GameTrace",
+    "description": "Download the official GameTrace Android APK. Track sessions on the go, browse your IGDB game library, and sync stats with the web dashboard."
+  },
+  "faq": {
+    "description": "GameTrace FAQ: Discord bot auto-tracking, voice session logging, IGDB metadata, Android APK install, and troubleshooting common issues."
+  },
+  "privacy": {
+    "description": "GameTrace GDPR privacy policy: what data is collected from Discord, voice sessions, and clients, how long it is stored, and how to delete your account."
+  },
+  "login": {
+    "title": "Log in | GameTrace",
+    "description": "Sign in to GameTrace with Discord or a 6-digit link code to access your game library and session analytics."
+  },
+  "discordCallback": {
+    "title": "Signing in with Discord | GameTrace"
+  },
+  "deleteAccount": {
+    "description": "How to request deletion of your GameTrace account, what data is removed, and how the grace period works."
+  },
+  "ogImageAlt": "GameTrace web dashboard showing gaming session analytics and activity heatmap"
+}

@@ -1,0 +1,27 @@
+{
+  "welcome": {
+    "title": "GameTrace | Automatyczny tracker sesji gier i statystyki",
+    "description": "Automatycznie śledź sesje gier przez Discord Rich Presence. Logowanie głosowe, biblioteka IGDB, mapa aktywności i statystyki w sieci i na Androidzie."
+  },
+  "download": {
+    "title": "Pobierz aplikację Android | GameTrace",
+    "description": "Pobierz oficjalny plik APK GameTrace na Androida. Śledź sesje w trasie, przeglądaj bibliotekę gier IGDB i synchronizuj statystyki z panelem webowym."
+  },
+  "faq": {
+    "description": "FAQ GameTrace: automatyczne śledzenie przez bota Discord, sesje głosowe, katalog IGDB, instalacja APK na Androidzie i rozwiązywanie problemów."
+  },
+  "privacy": {
+    "description": "Polityka prywatności RODO GameTrace: jakie dane zbieramy z Discorda, sesji głosowych i aplikacji, jak długo je przechowujemy oraz jak usunąć konto."
+  },
+  "login": {
+    "title": "Logowanie | GameTrace",
+    "description": "Zaloguj się do GameTrace przez Discorda lub 6-cyfrowy kod parowania, aby otworzyć bibliotekę gier i statystyki sesji."
+  },
+  "discordCallback": {
+    "title": "Logowanie przez Discorda | GameTrace"
+  },
+  "deleteAccount": {
+    "description": "Jak zlecić usunięcie konta GameTrace, jakie dane są usuwane i jak działa okres karencji."
+  },
+  "ogImageAlt": "Panel GameTrace ze statystykami sesji gier i mapą aktywności"
+}
