@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import { AdminRoute } from './components/AdminRoute';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { AppLayout } from './components/layout/AppLayout';
@@ -14,6 +14,7 @@ import { FaqPage } from './pages/FaqPage';
 import { DeleteAccountPage } from './pages/DeleteAccountPage';
 import { DeletionScheduledPage } from './pages/DeletionScheduledPage';
 import { PendingDeletionPage } from './pages/PendingDeletionPage';
+import { NotFoundPage } from './pages/NotFoundPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { LibraryPage } from './pages/LibraryPage';
 import { SessionFormPage } from './pages/SessionFormPage';
@@ -38,9 +39,6 @@ const AdminCatalogPage = lazy(() =>
 const AdminReportsPage = lazy(() =>
   import('./pages/admin/AdminReportsPage').then(m => ({ default: m.AdminReportsPage }))
 );
-const NotFoundPage = lazy(() =>
-  import('./pages/NotFoundPage').then(m => ({ default: m.NotFoundPage }))
-);
 
 function PageFallback() {
   return (
@@ -57,8 +55,8 @@ function App() {
       <Routes>
         {/* Public — must stay outside ProtectedRoute (unauth -> /welcome) */}
         <Route path="/welcome" element={<LandingPage />} />
-        {/* Both forms: full-page /download is 302 -> /download/ in nginx; in-app links may use either */}
-        <Route path="/download" element={<DownloadPage />} />
+        {/* Full-page /download is 301 -> /download/ in nginx; redirect in-app hits too */}
+        <Route path="/download" element={<Navigate to="/download/" replace />} />
         <Route path="/download/" element={<DownloadPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/auth/discord/callback" element={<DiscordCallbackPage />} />
