@@ -22,6 +22,7 @@ async function main() {
       const html = injectPrerenderedPage(templateHtml, {
         appHtml,
         meta: route.meta,
+        jsonLd: route.jsonLd,
       });
 
       const outPath = path.join(DIST_DIR, route.outputFile);

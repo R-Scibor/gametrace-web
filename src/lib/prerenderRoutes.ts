@@ -9,6 +9,14 @@ import {
   DEFAULT_OG_IMAGE_WIDTH,
   SITE_NAME,
 } from './seo';
+import {
+  buildDownloadJsonLd,
+  buildFaqJsonLd,
+  buildPrivacyJsonLd,
+  buildWelcomeJsonLd,
+  serializeJsonLd,
+  type JsonLdGraph,
+} from './structuredData';
 
 export interface PrerenderRoute {
   /** Route path passed to StaticRouter (e.g. "/welcome", "/download/"). */
@@ -22,6 +30,8 @@ export interface PrerenderRoute {
     canonicalUrl: string;
     ogImageAlt: string;
   };
+  /** Route-specific Schema.org JSON-LD graph embedded in `<head>`. */
+  jsonLd: JsonLdGraph;
 }
 
 export const PRERENDER_ROUTES: readonly PrerenderRoute[] = [
@@ -34,6 +44,7 @@ export const PRERENDER_ROUTES: readonly PrerenderRoute[] = [
       canonicalUrl: buildCanonicalUrl('/welcome'),
       ogImageAlt: enSeo.ogImageAlt,
     },
+    jsonLd: buildWelcomeJsonLd(),
   },
   {
     path: '/download/',
@@ -44,6 +55,7 @@ export const PRERENDER_ROUTES: readonly PrerenderRoute[] = [
       canonicalUrl: buildCanonicalUrl('/download/'),
       ogImageAlt: enSeo.ogImageAlt,
     },
+    jsonLd: buildDownloadJsonLd(),
   },
   {
     path: '/faq',
@@ -54,6 +66,7 @@ export const PRERENDER_ROUTES: readonly PrerenderRoute[] = [
       canonicalUrl: buildCanonicalUrl('/faq'),
       ogImageAlt: enSeo.ogImageAlt,
     },
+    jsonLd: buildFaqJsonLd(),
   },
   {
     path: '/privacy',
@@ -64,6 +77,7 @@ export const PRERENDER_ROUTES: readonly PrerenderRoute[] = [
       canonicalUrl: buildCanonicalUrl('/privacy'),
       ogImageAlt: enSeo.ogImageAlt,
     },
+    jsonLd: buildPrivacyJsonLd(),
   },
 ];
 
@@ -75,13 +89,13 @@ function escapeHtml(value: string): string {
     .replaceAll('"', '&quot;');
 }
 
-function buildHeadTags(meta: PrerenderRoute['meta']): string {
+function buildHeadTags(meta: PrerenderRoute['meta'], jsonLd?: JsonLdGraph): string {
   const title = escapeHtml(meta.title);
   const description = escapeHtml(meta.description);
   const canonical = escapeHtml(meta.canonicalUrl);
   const ogAlt = escapeHtml(meta.ogImageAlt);
 
-  return [
+  const tags = [
     `<title>${title}</title>`,
     `<meta name="description" content="${description}" />`,
     `<meta name="robots" content="index, follow" />`,
@@ -103,7 +117,13 @@ function buildHeadTags(meta: PrerenderRoute['meta']): string {
     `<meta name="twitter:description" content="${description}" />`,
     `<meta name="twitter:image" content="${escapeHtml(DEFAULT_OG_IMAGE)}" />`,
     `<meta name="twitter:image:alt" content="${ogAlt}" />`,
-  ].join('\n    ');
+  ];
+
+  if (jsonLd) {
+    tags.push(`<script type="application/ld+json">${serializeJsonLd(jsonLd)}</script>`);
+  }
+
+  return tags.join('\n    ');
 }
 
 const STRIP_SEO_PATTERNS: RegExp[] = [
@@ -111,6 +131,7 @@ const STRIP_SEO_PATTERNS: RegExp[] = [
   /<meta\s+[^>]*name=["']?(?:description|robots|twitter:[^"'\s>]+)["']?[^>]*\/?>\s*/gi,
   /<meta\s+[^>]*property=["']?og:[^"'\s>]+["']?[^>]*\/?>\s*/gi,
   /<link\s+[^>]*rel=["']?canonical["']?[^>]*\/?>\s*/gi,
+  /<script\s+[^>]*type=["']?application\/ld\+json["']?[^>]*>[\s\S]*?<\/script>\s*/gi,
 ];
 
 /**
@@ -120,7 +141,7 @@ const STRIP_SEO_PATTERNS: RegExp[] = [
  */
 export function injectPrerenderedPage(
   templateHtml: string,
-  input: { appHtml: string; meta: PrerenderRoute['meta'] },
+  input: { appHtml: string; meta: PrerenderRoute['meta']; jsonLd?: JsonLdGraph },
 ): string {
   const headCloseIdx = templateHtml.indexOf('</head>');
   if (headCloseIdx === -1) {
@@ -134,7 +155,7 @@ export function injectPrerenderedPage(
     head = head.replace(pattern, '');
   }
 
-  const headTags = buildHeadTags(input.meta);
+  const headTags = buildHeadTags(input.meta, input.jsonLd);
   const firstAssetMatch = head.match(/<(?:script\b|link\s+[^>]*rel=["']?(?:modulepreload|stylesheet)["']?)/i);
   const headWithMeta =
     firstAssetMatch && firstAssetMatch.index !== undefined

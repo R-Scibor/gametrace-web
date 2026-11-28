@@ -46,11 +46,12 @@ describe('prerenderRoutes', () => {
     }
   });
 
-  it('injects per-route metadata before asset tags without duplicating SEO tags', () => {
+  it('injects per-route metadata and JSON-LD before asset tags without duplicating SEO tags', () => {
     const faqRoute = PRERENDER_ROUTES.find((r) => r.path === '/faq')!;
     const out = injectPrerenderedPage(SAMPLE_TEMPLATE, {
       appHtml: '<main><h1>Frequently Asked Questions</h1></main>',
       meta: faqRoute.meta,
+      jsonLd: faqRoute.jsonLd,
     });
 
     expect(out.match(/<title>/g)).toHaveLength(1);
@@ -60,10 +61,13 @@ describe('prerenderRoutes', () => {
     expect(out.match(/property="og:url"/g)).toHaveLength(1);
     expect(out.match(/property="og:image:alt"/g)).toHaveLength(1);
     expect(out.match(/name="twitter:card"/g)).toHaveLength(1);
+    expect(out.match(/type="application\/ld\+json"/g)).toHaveLength(1);
 
     expect(out.indexOf('<title>')).toBeLessThan(out.indexOf('<script type="module"'));
     expect(out).toContain(`<title>${faqRoute.meta.title}</title>`);
     expect(out).toContain(`<link rel="canonical" href="https://gametrace.rscibor.dev/faq" />`);
+    expect(out).toContain('<script type="application/ld+json">');
+    expect(out).toContain('"@type":"FAQPage"');
     expect(out).toContain('<div id="root"><main><h1>Frequently Asked Questions</h1></main></div>');
     expect(out).toContain('<script type="module" crossorigin src="/assets/index.js"></script>');
   });
