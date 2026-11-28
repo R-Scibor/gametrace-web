@@ -1,0 +1,25 @@
+# GameTrace
+
+> GameTrace is a free, non-commercial game session tracker and analytics platform for Web and Android that logs PC gameplay automatically through Discord Rich Presence, supports voice-to-session logging for console and offline play, and enriches libraries with IGDB metadata.
+
+## Key Facts
+
+- **Official host**: https://gametrace.rscibor.dev
+- **Platforms**: Web app (desktop-first analytics & library management) and Android app (APK)
+- **Tracking methods**: Automatic PC tracking via Discord Rich Presence bot, voice-to-session transcription, and manual session entry
+- **Catalog & metadata**: Shared IGDB-backed catalog (cover art, genres, themes, studios, publishers, release dates)
+- **Analytics**: 7x24 activity heatmap, daily streaks, weekly trends, game rankings, genre/theme/studio breakdowns, and release-decade charts
+- **Pricing & model**: Free personal project by Rafał Ścibor; can also be self-hosted
+- **Languages**: English and Polish
+- **Privacy**: GDPR-compliant notice with self-service account deletion and a 7-day grace period; voice audio and transcripts are never stored
+
+## Public Pages
+
+- [Overview & Features](https://gametrace.rscibor.dev/welcome): Product overview, automated Discord tracking, analytics preview, and getting started guide
+- [Download Android App](https://gametrace.rscibor.dev/download/): Official Android APK download hub with QR handoff and installation steps
+- [Frequently Asked Questions](https://gametrace.rscibor.dev/faq): Full knowledge base covering Discord setup, voice sessions, IGDB metadata, 409 conflict handling, APK installation, and troubleshooting
+- [Privacy Policy](https://gametrace.rscibor.dev/privacy): Full GDPR data handling notice, retention table, third-party processors, and account deletion process
+
+## Extended Reference
+
+- [Full LLM Documentation](https://gametrace.rscibor.dev/llms-full.txt): Detailed factual reference covering architecture, features, privacy guarantees, and common Q&As

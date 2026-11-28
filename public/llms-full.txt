@@ -1,0 +1,55 @@
+# GameTrace — Full Reference for AI & Search Engines
+
+> GameTrace is a free, personal, non-commercial game session tracking and analytics platform built for Web and Android. It automatically logs PC gaming sessions via Discord Rich Presence, supports voice-to-session capture for console or offline play, and pairs a shared IGDB game catalog with deep desktop analytics.
+
+- **Canonical URL**: https://gametrace.rscibor.dev/welcome
+- **Maintainer**: Rafał Ścibor
+- **Languages**: English (`en`) and Polish (`pl`)
+- **Pricing**: Free (non-commercial side project, self-hostable)
+
+---
+
+## 1. How GameTrace Works
+
+1. **Automatic PC Tracking (Discord Bot)**:
+   - Users invite the GameTrace Discord bot to a server or join the official GameTrace Discord server.
+   - When Discord Rich Presence reports an active game on PC, the bot starts a live session (`ONGOING`) and closes it when play ends (`COMPLETED`).
+   - Process names (for example, `witcher3.exe`) are mapped through a shared alias dictionary to canonical IGDB titles.
+2. **Voice-to-Session Logging**:
+   - For console, handheld, or offline play without Discord, users record a short spoken sentence on Web or Android.
+   - Speech transcription extracts the game title, duration/time window, and optional notes, then prefills the session form.
+   - Raw audio and raw transcripts are never stored on the server; only anonymous usage metadata (duration, detected language, match outcome) is kept.
+3. **Manual Session Entry & Conflict Protection**:
+   - Users can add, edit, soft-delete (trash with automatic purge countdown), restore, or hard-delete sessions.
+   - Overlapping sessions return HTTP 409 with the conflicting session shown inline so play history stays accurate.
+4. **Authentication**:
+   - Users sign in with Discord OAuth (PKCE) or a 6-digit link code generated via the Discord `/login` slash command.
+
+---
+
+## 2. Web vs. Android Clients
+
+- **Web App (`https://gametrace.rscibor.dev`)**: Desktop-first analytics companion featuring a 7x24 activity heatmap, current and longest streaks, multi-window trends (7 / 30 / 90 / 365 days and all-time), game rankings, genre/theme/studio/publisher breakdowns, release-decade charts, full library housekeeping (local custom covers, ignore toggles), and trash management.
+- **Android App (`https://gametrace.rscibor.dev/download/`)**: Distributed as an official APK with QR handoff from desktop. Provides quick session capture, live active-session timer, voice logging, library browsing, and core stats synced to the same account.
+
+---
+
+## 3. Privacy & Data Handling
+
+Full GDPR notice: https://gametrace.rscibor.dev/privacy
+
+- **Personal data stored**: Discord user ID/username, timezone, language preference, gaming sessions, user preferences/ignored games, bug/catalog reports, and voice usage counters.
+- **Not stored**: Voice audio recordings and raw voice transcripts are not retained.
+- **Shared catalog**: Canonical game titles, process aliases, IGDB/Steam metadata, and global catalog covers are shared across users and are not personal data.
+- **Account deletion**: Self-service deletion is available inside the app and at https://gametrace.rscibor.dev/delete-account. Deletion uses a 7-day grace period during which the user can sign back in to cancel before permanent purge.
+- **Self-hosting**: GameTrace can be self-hosted; self-hosted operators act as data controllers for their own instances.
+
+---
+
+## 4. Public URLs
+
+- https://gametrace.rscibor.dev/welcome — Landing page & feature overview
+- https://gametrace.rscibor.dev/download/ — Android APK download hub & installation guide
+- https://gametrace.rscibor.dev/faq — Searchable FAQ knowledge base (23 topics across Discord tracking, voice, library, analytics, conflicts, Android APK, and privacy)
+- https://gametrace.rscibor.dev/privacy — GDPR privacy policy (English & Polish)
+- https://gametrace.rscibor.dev/llms.txt — Concise AI summary index

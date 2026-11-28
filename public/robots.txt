@@ -3,6 +3,8 @@ Allow: /welcome
 Allow: /download/
 Allow: /faq
 Allow: /privacy
+Allow: /llms.txt
+Allow: /llms-full.txt
 Disallow: /api/
 Disallow: /covers/
 Disallow: /admin
