@@ -2,12 +2,17 @@ import enSeo from '../i18n/locales/en/seo.json';
 import enFaq from '../i18n/locales/en/faq.json';
 import enPrivacy from '../i18n/locales/en/privacy.json';
 import type { FaqQuestionData, FaqSectionData } from '../types/faq';
+import { PRIVACY_POLICY_EFFECTIVE_DATE } from './privacyPolicy';
 import { buildCanonicalUrl, DEFAULT_OG_IMAGE, SITE_NAME, SITE_ORIGIN } from './seo';
 
 export type JsonLdGraph = Record<string, unknown>;
 
+const AUTHOR_ID = `${SITE_ORIGIN}/#author`;
+const WEBSITE_ID = `${SITE_ORIGIN}/#website`;
+
 const AUTHOR = {
   '@type': 'Person',
+  '@id': AUTHOR_ID,
   name: 'Rafał Ścibor',
 } as const;
 
@@ -29,13 +34,25 @@ function buildBreadcrumbs(items: Array<{ name: string; path: string }>): JsonLdG
   };
 }
 
+function stripInlineBackticks(text: string): string {
+  return text.replace(/`([^`]+)`/g, '$1');
+}
+
 function formatFaqAnswer(q: FaqQuestionData): string {
-  const parts: string[] = [...q.answer];
+  const parts: string[] = q.answer.map(stripInlineBackticks);
   if (q.steps && q.steps.length > 0) {
-    parts.push(q.steps.map((step, i) => `${i + 1}. ${step}`).join(' '));
+    parts.push(
+      q.steps
+        .map((rawStep, i) => {
+          const step = stripInlineBackticks(rawStep).trim();
+          return /^(?:step\s+\d+[:.]|\d+[.)]\s)/i.test(step) ? step : `${i + 1}. ${step}`;
+        })
+        .join(' '),
+    );
   }
   if (q.callout?.text) {
-    parts.push(q.callout.text);
+    const text = stripInlineBackticks(q.callout.text);
+    parts.push(q.callout.title ? `${q.callout.title}: ${text}` : text);
   }
   return parts.join('\n\n').trim();
 }
@@ -47,12 +64,12 @@ export function buildWelcomeJsonLd(): JsonLdGraph {
     '@graph': [
       {
         '@type': 'WebSite',
-        '@id': `${SITE_ORIGIN}/#website`,
+        '@id': WEBSITE_ID,
         name: SITE_NAME,
         url: welcomeUrl,
         description: enSeo.welcome.description,
         inLanguage: ['en', 'pl'],
-        publisher: AUTHOR,
+        publisher: { '@id': AUTHOR_ID },
       },
       {
         '@type': 'SoftwareApplication',
@@ -67,7 +84,7 @@ export function buildWelcomeJsonLd(): JsonLdGraph {
         image: DEFAULT_OG_IMAGE,
         screenshot: `${SITE_ORIGIN}/landing/app-dashboard-en.webp`,
         offers: FREE_OFFER,
-        author: AUTHOR,
+        author: { '@id': AUTHOR_ID },
         featureList: [
           'Automatic game session tracking via Discord Rich Presence',
           'Voice-to-session logging with speech transcription',
@@ -76,6 +93,7 @@ export function buildWelcomeJsonLd(): JsonLdGraph {
           'Android mobile app synced with the desktop web analytics dashboard',
         ],
       },
+      AUTHOR,
     ],
   };
 }
@@ -133,6 +151,7 @@ export function buildFaqJsonLd(
         name: enFaq.documentTitle,
         url: faqUrl,
         inLanguage: 'en',
+        isPartOf: { '@id': WEBSITE_ID },
         mainEntity,
       },
       buildBreadcrumbs([
@@ -155,8 +174,8 @@ export function buildPrivacyJsonLd(): JsonLdGraph {
         url: privacyUrl,
         description: enSeo.privacy.description,
         inLanguage: ['en', 'pl'],
-        dateModified: '2026-08-12',
-        isPartOf: { '@id': `${SITE_ORIGIN}/#website` },
+        dateModified: PRIVACY_POLICY_EFFECTIVE_DATE,
+        isPartOf: { '@id': WEBSITE_ID },
       },
       buildBreadcrumbs([
         { name: SITE_NAME, path: '/welcome' },

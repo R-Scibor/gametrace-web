@@ -79,6 +79,11 @@ describe('PageMeta', () => {
     );
     expect(getMeta('property', 'og:url')).toBe('https://gametrace.rscibor.dev/welcome');
 
+    const staleJsonLd = document.createElement('script');
+    staleJsonLd.type = 'application/ld+json';
+    staleJsonLd.textContent = '{"@context":"https://schema.org"}';
+    document.head.appendChild(staleJsonLd);
+
     rerender(<PageMeta title="Dashboard | GameTrace" noIndex />);
 
     expect(getMeta('name', 'robots')).toBe('noindex, nofollow');
@@ -87,6 +92,7 @@ describe('PageMeta', () => {
     expect(getMeta('property', 'og:url')).toBeNull();
     expect(getMeta('property', 'og:title')).toBeNull();
     expect(getMeta('name', 'twitter:card')).toBeNull();
+    expect(document.head.querySelector('script[type="application/ld+json"]')).toBeNull();
 
     unmount();
 

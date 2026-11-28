@@ -17,7 +17,7 @@
    - Process names (for example, `witcher3.exe`) are mapped through a shared alias dictionary to canonical IGDB titles.
 2. **Voice-to-Session Logging**:
    - For console, handheld, or offline play without Discord, users record a short spoken sentence on Web or Android.
-   - Speech transcription extracts the game title, duration/time window, and optional notes, then prefills the session form.
+   - Speech transcription extracts the game title, date, and duration or time window, then prefills the session form.
    - Raw audio and raw transcripts are never stored on the server; only anonymous usage metadata (duration, detected language, match outcome) is kept.
 3. **Manual Session Entry & Conflict Protection**:
    - Users can add, edit, soft-delete (trash with automatic purge countdown), restore, or hard-delete sessions.
@@ -41,7 +41,7 @@ Full GDPR notice: https://gametrace.rscibor.dev/privacy
 - **Personal data stored**: Discord user ID/username, timezone, language preference, gaming sessions, user preferences/ignored games, bug/catalog reports, and voice usage counters.
 - **Not stored**: Voice audio recordings and raw voice transcripts are not retained.
 - **Shared catalog**: Canonical game titles, process aliases, IGDB/Steam metadata, and global catalog covers are shared across users and are not personal data.
-- **Account deletion**: Self-service deletion is available inside the app and at https://gametrace.rscibor.dev/delete-account. Deletion uses a 7-day grace period during which the user can sign back in to cancel before permanent purge.
+- **Account deletion**: Self-service account deletion is available in Settings (Web and Android), with step-by-step instructions documented at https://gametrace.rscibor.dev/delete-account. Deletion uses a 7-day grace period during which the user can sign back in to cancel before permanent purge.
 - **Self-hosting**: GameTrace can be self-hosted; self-hosted operators act as data controllers for their own instances.
 
 ---
@@ -50,6 +50,6 @@ Full GDPR notice: https://gametrace.rscibor.dev/privacy
 
 - https://gametrace.rscibor.dev/welcome — Landing page & feature overview
 - https://gametrace.rscibor.dev/download/ — Android APK download hub & installation guide
-- https://gametrace.rscibor.dev/faq — Searchable FAQ knowledge base (23 topics across Discord tracking, voice, library, analytics, conflicts, Android APK, and privacy)
+- https://gametrace.rscibor.dev/faq — Searchable FAQ knowledge base (36 questions across 9 categories covering Discord tracking, voice, library, analytics, conflicts, Android APK, and privacy)
 - https://gametrace.rscibor.dev/privacy — GDPR privacy policy (English & Polish)
 - https://gametrace.rscibor.dev/llms.txt — Concise AI summary index

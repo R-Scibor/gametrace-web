@@ -112,6 +112,9 @@ export function PageMeta(props: PageMetaProps) {
       for (const [attr, key] of SOCIAL_META_KEYS) {
         removeMeta(attr, key);
       }
+      document.head
+        .querySelectorAll('script[type="application/ld+json"]')
+        .forEach((node) => node.remove());
 
       return () => {
         document.title = prevTitle;
