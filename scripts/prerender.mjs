@@ -8,28 +8,30 @@ const SSR_DIR = path.join(ROOT_DIR, 'dist-ssr');
 const SSR_ENTRY = path.join(SSR_DIR, 'entry-prerender.js');
 
 async function main() {
-  const templateHtml = await fs.readFile(path.join(DIST_DIR, 'index.html'), 'utf8');
-  const ssrModule = await import(pathToFileURL(SSR_ENTRY).href);
-  const { PRERENDER_ROUTES, renderRoute, injectPrerenderedPage } = ssrModule;
+  try {
+    const templateHtml = await fs.readFile(path.join(DIST_DIR, 'index.html'), 'utf8');
+    const ssrModule = await import(pathToFileURL(SSR_ENTRY).href);
+    const { PRERENDER_ROUTES, renderRoute, injectPrerenderedPage } = ssrModule;
 
-  for (const route of PRERENDER_ROUTES) {
-    const appHtml = await renderRoute(route.path);
-    if (!appHtml || !appHtml.includes('<h1')) {
-      throw new Error(`Prerendered output for ${route.path} is missing expected <h1> content`);
+    for (const route of PRERENDER_ROUTES) {
+      const appHtml = await renderRoute(route.path);
+      if (!appHtml || !appHtml.includes('<h1')) {
+        throw new Error(`Prerendered output for ${route.path} is missing expected <h1> content`);
+      }
+
+      const html = injectPrerenderedPage(templateHtml, {
+        appHtml,
+        meta: route.meta,
+      });
+
+      const outPath = path.join(DIST_DIR, route.outputFile);
+      await fs.mkdir(path.dirname(outPath), { recursive: true });
+      await fs.writeFile(outPath, html, 'utf8');
+      console.log(`prerendered ${route.path} -> dist/${route.outputFile} (${html.length} bytes)`);
     }
-
-    const html = injectPrerenderedPage(templateHtml, {
-      appHtml,
-      meta: route.meta,
-    });
-
-    const outPath = path.join(DIST_DIR, route.outputFile);
-    await fs.mkdir(path.dirname(outPath), { recursive: true });
-    await fs.writeFile(outPath, html, 'utf8');
-    console.log(`prerendered ${route.path} -> dist/${route.outputFile} (${html.length} bytes)`);
+  } finally {
+    await fs.rm(SSR_DIR, { recursive: true, force: true });
   }
-
-  await fs.rm(SSR_DIR, { recursive: true, force: true });
 }
 
 main().catch((err) => {

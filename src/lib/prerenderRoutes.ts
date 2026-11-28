@@ -107,10 +107,10 @@ function buildHeadTags(meta: PrerenderRoute['meta']): string {
 }
 
 const STRIP_SEO_PATTERNS: RegExp[] = [
-  /<title>[\s\S]*?<\/title>\s*/gi,
-  /<meta\s+[^>]*name="(?:description|robots|twitter:[^"]+)"[^>]*\/?>\s*/gi,
-  /<meta\s+[^>]*property="og:[^"]+"[^>]*\/?>\s*/gi,
-  /<link\s+[^>]*rel="canonical"[^>]*\/?>\s*/gi,
+  /<title\b[^>]*>[\s\S]*?<\/title>\s*/gi,
+  /<meta\s+[^>]*name=["']?(?:description|robots|twitter:[^"'\s>]+)["']?[^>]*\/?>\s*/gi,
+  /<meta\s+[^>]*property=["']?og:[^"'\s>]+["']?[^>]*\/?>\s*/gi,
+  /<link\s+[^>]*rel=["']?canonical["']?[^>]*\/?>\s*/gi,
 ];
 
 /**
@@ -134,7 +134,13 @@ export function injectPrerenderedPage(
     head = head.replace(pattern, '');
   }
 
-  const headWithMeta = `${head.trimEnd()}\n    ${buildHeadTags(input.meta)}\n  `;
+  const headTags = buildHeadTags(input.meta);
+  const firstAssetMatch = head.match(/<(?:script\b|link\s+[^>]*rel=["']?(?:modulepreload|stylesheet)["']?)/i);
+  const headWithMeta =
+    firstAssetMatch && firstAssetMatch.index !== undefined
+      ? `${head.slice(0, firstAssetMatch.index).trimEnd()}\n    ${headTags}\n    ${head.slice(firstAssetMatch.index).trimStart()}`
+      : `${head.trimEnd()}\n    ${headTags}\n  `;
+
   const merged = headWithMeta + rest;
 
   const rootMarker = '<div id="root"></div>';
@@ -142,5 +148,6 @@ export function injectPrerenderedPage(
     throw new Error('Prerender template is missing <div id="root"></div>');
   }
 
-  return merged.replace(rootMarker, `<div id="root">${input.appHtml}</div>`);
+  // Use a replacer callback so `$&`, `$$`, `` $` ``, `$'` in appHtml are treated literally.
+  return merged.replace(rootMarker, () => `<div id="root">${input.appHtml}</div>`);
 }
