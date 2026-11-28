@@ -348,10 +348,10 @@
           "question": "Jak działa Kosz, ile czasu sesje są przechowywane i jak działa przywracanie?",
           "answer": [
             "Usunięcie sesji z biblioteki nie powoduje jej natychmiastowego wymazania z bazy danych. Sesja trafia do Kosza (/trash) jako element usunięty 'miękko' (soft-delete).",
-            "Każdy element w koszu posiada zegar odliczający czas do ostatecznego usunięcia (retencja wynosi 30 dni). Po upływie tego okresu nocny proces porządkowy bezpowrotnie usuwa wiersze z bazy.",
-            "W ciągu 30 dni możesz w każdej chwili kliknąć 'Przywróć'. System ponownie zweryfikuje, czy w tych godzinach nie utworzyłeś innej sesji (ochrona przed błędem 409) i przywróci wpis do historii. Dostępna jest również opcja natychmiastowego, trwałego usunięcia z kosza."
+            "Każdy element w koszu posiada zegar odliczający czas do ostatecznego usunięcia (retencja wynosi 7 dni). Po upływie tego okresu nocny proces porządkowy bezpowrotnie usuwa wiersze z bazy.",
+            "W ciągu 7 dni możesz w każdej chwili kliknąć 'Przywróć'. System ponownie zweryfikuje, czy w tych godzinach nie utworzyłeś innej sesji (ochrona przed błędem 409) i przywróci wpis do historii. Dostępna jest również opcja natychmiastowego, trwałego usunięcia z kosza."
           ],
-          "keywords": ["kosz", "przywracanie", "usunięcie", "retencja", "30 dni", "trash"]
+          "keywords": ["kosz", "przywracanie", "usunięcie", "retencja", "7 dni", "trash"]
         },
         {
           "id": "ongoing-session-immutable",
