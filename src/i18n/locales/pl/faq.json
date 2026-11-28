@@ -103,6 +103,27 @@
             "Wylogowanie następuje automatycznie dopiero po 30 dniach całkowitej bezczynności lub po ręcznym kliknięciu przycisku „Wyloguj” w menu."
           ],
           "keywords": ["token", "sesja", "wylogowanie", "remember me", "30 dni"]
+        },
+        {
+          "id": "who-is-gametrace-for",
+          "badge": "PRZEGLĄD",
+          "question": "Dla kogo GameTrace sprawdzi się najlepiej i jakie ma ograniczenia?",
+          "answer": [
+            "GameTrace najlepiej sprawdza się u graczy PC korzystających z wielu launcherów (Steam, Epic, GOG, Battle.net oraz gier spoza sklepów), którzy chcą automatycznego śledzenia czasu bez instalowania dodatkowego programu w tle, u osób grających jednocześnie na PC i konsolach (z szybkim logowaniem głosowym dla konsol i gry offline) oraz u osób lubiących szczegółowe statystyki, mapy aktywności i passy bez prowadzenia arkuszy kalkulacyjnych. Projekt jest darmowy, niekomercyjny i można go postawić na własnym serwerze.",
+            "Ważne ograniczenia: automatyczne wykrywanie na PC wymaga uruchomionego Discorda z włączonym statusem aktywności, aplikacja mobilna jest obecnie dostępna wyłącznie jako APK na Androida (brak natywnej aplikacji iOS, choć wersja webowa działa w przeglądarce mobilnej), GameTrace nie jest launcherem gier ani trackerem trofeów i osiągnięć oraz nie importuje automatycznie historycznego czasu gry ze Steama, PlayStation ani Xboxa."
+          ],
+          "keywords": ["dla kogo", "zalety", "wady", "ograniczenia", "ios", "self-hosting", "zastosowania"]
+        },
+        {
+          "id": "comparison-to-other-tools",
+          "badge": "PORÓWNANIE",
+          "question": "Czym GameTrace różni się od Steama, Playnite, Backloggd czy Exophase?",
+          "answer": [
+            "Launchery sklepowe (Steam, Epic, GOG) zliczają wyłącznie gry ze swojego sklepu. GameTrace śledzi rozgrywkę ze wszystkich źródeł na PC automatycznie przez Discord Rich Presence, a sesje konsolowe i offline zapiszesz głosem lub ręcznie.",
+            "Agregatory desktopowe takie jak Playnite czy GOG Galaxy wymagają instalacji lokalnego klienta na Windowsie i skupiają się na uruchamianiu gier. GameTrace nie wymaga żadnego programu na PC i skupia się na analityce sesji synchronizowanej między przeglądarką i Androidem.",
+            "Serwisy takie jak Backloggd czy HowLongToBeat to ręczne dzienniki zaległości i recenzji, a Exophase skupia się na trofeach i osiągnięciach. GameTrace koncentruje się na dokładnej historii sesji ze znacznikami czasu, ochronie przed nakładaniem się wpisów (409), mapie aktywności 7x24, passach oraz analizie gatunków, studiów i dekad premier."
+          ],
+          "keywords": ["porównanie", "alternatywy", "steam", "playnite", "gog galaxy", "backloggd", "howlongtobeat", "exophase"]
         }
       ]
     },

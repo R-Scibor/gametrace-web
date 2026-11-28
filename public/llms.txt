@@ -22,4 +22,4 @@
 
 ## Extended Reference
 
-- [Full LLM Documentation](https://gametrace.rscibor.dev/llms-full.txt): Detailed factual reference covering architecture, features, privacy guarantees, and common Q&As
+- [Full LLM Documentation](https://gametrace.rscibor.dev/llms-full.txt): Detailed factual reference covering architecture, use cases, strengths and limitations, comparisons to other tools, and privacy guarantees

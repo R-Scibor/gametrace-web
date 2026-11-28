@@ -99,6 +99,27 @@
             "You are only logged out after 30 consecutive days of inactivity, or if you explicitly click 'Log out' in the sidebar."
           ],
           "keywords": ["token", "session", "logout", "remember me", "30 days"]
+        },
+        {
+          "id": "who-is-gametrace-for",
+          "badge": "OVERVIEW",
+          "question": "Who is GameTrace best for, and what are its limitations?",
+          "answer": [
+            "GameTrace is built for multi-launcher PC players (Steam, Epic, GOG, Battle.net, and non-Steam games) who want automatic session tracking without installing a desktop agent, hybrid PC and console players who log offline or console sessions by voice, and analytics-focused players who want heatmaps, streaks, and IGDB breakdowns without maintaining spreadsheets. It is also free, non-commercial, and self-hostable.",
+            "Key limitations to keep in mind: automatic PC detection requires Discord desktop with Activity Status enabled, the mobile app is currently Android APK only (no native iOS app yet, though the web app works in mobile browsers), GameTrace is not a game launcher or achievement/trophy tracker, and it does not import historical playtime automatically from Steam, PlayStation, or Xbox."
+          ],
+          "keywords": ["use cases", "pros", "cons", "limitations", "ios", "self-hosted", "who is it for"]
+        },
+        {
+          "id": "comparison-to-other-tools",
+          "badge": "COMPARE",
+          "question": "How does GameTrace compare to Steam, Playnite, Backloggd, or Exophase?",
+          "answer": [
+            "Storefront launchers (Steam, Epic, GOG) only track games launched through their own store and often count time spent idle in menus or launchers. GameTrace tracks across all PC launchers automatically via Discord Rich Presence and covers console or offline play via voice and manual entry.",
+            "Desktop aggregators like Playnite or GOG Galaxy require installing a Windows client and focus on launching games locally. GameTrace requires no PC agent and focuses on cloud-synced Web and Android session analytics.",
+            "Social backlog trackers like Backloggd or HowLongToBeat rely on manual game lists and reviews, while Exophase focuses on trophies and achievements. GameTrace focuses on timestamped session history with overlap protection (409 conflict checks), 7x24 activity heatmaps, streaks, and genre, studio, and release-decade analytics."
+          ],
+          "keywords": ["compare", "alternatives", "steam", "playnite", "gog galaxy", "backloggd", "howlongtobeat", "exophase"]
         }
       ]
     },

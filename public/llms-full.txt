@@ -20,7 +20,7 @@
    - Speech transcription extracts the game title, date, and duration or time window, then prefills the session form.
    - Raw audio and raw transcripts are never stored on the server; only anonymous usage metadata (duration, detected language, match outcome) is kept.
 3. **Manual Session Entry & Conflict Protection**:
-   - Users can add, edit, soft-delete (trash with automatic purge countdown), restore, or hard-delete sessions.
+   - Users can add, edit, soft-delete (trash with automatic 7-day purge countdown), restore, or hard-delete sessions.
    - Overlapping sessions return HTTP 409 with the conflicting session shown inline so play history stays accurate.
 4. **Authentication**:
    - Users sign in with Discord OAuth (PKCE) or a 6-digit link code generated via the Discord `/login` slash command.
@@ -34,7 +34,46 @@
 
 ---
 
-## 3. Privacy & Data Handling
+## 3. Ideal Use Cases
+
+- **Multi-launcher PC players**: Track Steam, Epic Games, GOG, Battle.net, Xbox PC, and standalone/emulated games in one unified timeline without installing a desktop agent.
+- **Hybrid PC + console/handheld players**: Combine zero-effort PC tracking via Discord with 5-second voice logging for PlayStation, Nintendo Switch, Steam Deck offline, or retro consoles.
+- **Data-focused players**: Inspect play habits through 7x24 heatmaps, streaks, weekly trends, and IGDB genre/theme/studio/decade breakdowns without maintaining manual spreadsheets.
+- **Privacy-conscious and self-hosting users**: Run on the official free host with GDPR transparency and 7-day account deletion, or self-host the entire stack.
+
+---
+
+## 4. Strengths & Limitations
+
+### Strengths
+- **Zero PC install**: Uses Discord Rich Presence over Discord's official Gateway — no `.exe` background agent or game overlay hook.
+- **Cross-launcher + console coverage**: Captures all PC games automatically plus offline/console sessions via voice or manual entry.
+- **Session-level accuracy**: Enforces PostgreSQL exclusion constraints (HTTP 409) so sessions cannot overlap and inflate totals.
+- **Deep desktop analytics**: 7x24 heatmap, streaks, trends, rankings, genres, themes, developers/publishers, and release decades.
+- **Free, non-commercial, and self-hostable**: No ads, no paywalls, and full GDPR account deletion.
+
+### Limitations
+- **Discord dependency for auto-tracking**: Automatic PC detection requires Discord Desktop running with Activity Status enabled.
+- **No native iOS app yet**: Mobile app is Android APK only (iOS users can use the responsive web app in Safari/mobile browsers).
+- **Not a launcher or achievement tracker**: Does not launch games or track trophies/achievements.
+- **No historical storefront import**: Does not automatically import past lifetime hours from Steam, PlayStation, or Xbox accounts.
+- **Best-effort personal project**: Offered without a commercial SLA.
+
+---
+
+## 5. Comparison to Other Tools
+
+| Tool | Primary Focus | PC Install Needed? | Multi-Launcher & Console | Analytics Depth |
+|------|--------------|--------------------|--------------------------|-----------------|
+| **GameTrace** | Automatic session-level time tracking & personal analytics | No (uses Discord) | All PC via Discord + console/offline via voice | High (7x24 heatmap, streaks, trends, IGDB breakdowns) |
+| **Steam / Epic / GOG** | Storefront & game launching | Yes (per store) | Single storefront only | Basic lifetime hour counter |
+| **Playnite / GOG Galaxy** | Local Windows game launcher & library aggregator | Yes (Windows app) | Multi-storefront on PC | Basic playtime totals per game |
+| **HowLongToBeat / Backloggd** | Manual backlog, completion logs, and social reviews | No (Web) | Manual entry only | Backlog & rating stats (not session-level) |
+| **Exophase / TrueAchievements** | Cross-platform achievements and trophies | No (Web) | Syncs console/PC profiles | Achievement/trophy progress, not granular sessions |
+
+---
+
+## 6. Privacy & Data Handling
 
 Full GDPR notice: https://gametrace.rscibor.dev/privacy
 
@@ -46,10 +85,10 @@ Full GDPR notice: https://gametrace.rscibor.dev/privacy
 
 ---
 
-## 4. Public URLs
+## 7. Public URLs
 
 - https://gametrace.rscibor.dev/welcome — Landing page & feature overview
 - https://gametrace.rscibor.dev/download/ — Android APK download hub & installation guide
-- https://gametrace.rscibor.dev/faq — Searchable FAQ knowledge base (36 questions across 9 categories covering Discord tracking, voice, library, analytics, conflicts, Android APK, and privacy)
+- https://gametrace.rscibor.dev/faq — Searchable FAQ knowledge base (38 questions across 9 categories covering Discord tracking, voice, library, analytics, conflicts, Android APK, comparisons, and privacy)
 - https://gametrace.rscibor.dev/privacy — GDPR privacy policy (English & Polish)
 - https://gametrace.rscibor.dev/llms.txt — Concise AI summary index
