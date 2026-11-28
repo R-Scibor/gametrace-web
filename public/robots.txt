@@ -1,0 +1,18 @@
+User-agent: *
+Allow: /welcome
+Allow: /download/
+Allow: /faq
+Allow: /privacy
+Disallow: /api/
+Disallow: /covers/
+Disallow: /admin
+Disallow: /auth/
+Disallow: /account/
+Disallow: /library
+Disallow: /analytics
+Disallow: /sessions/
+Disallow: /voice
+Disallow: /trash
+Disallow: /settings
+
+Sitemap: https://gametrace.rscibor.dev/sitemap.xml
