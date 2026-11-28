@@ -27,13 +27,12 @@ export function DeleteAccountPage() {
       <PageMeta
         title={t('public.documentTitle')}
         description={tSeo('deleteAccount.description')}
-        canonicalPath="/delete-account"
         noIndex
       />
       <div className={styles.grain} aria-hidden />
       <div className={styles.glow} aria-hidden />
 
-      <div className={styles.content}>
+      <main className={styles.content}>
         <header className={styles.header}>
           <div className={styles.headerTop}>
             <Link to="/welcome" className={styles.backLink}>{t('public.backHome')}</Link>
@@ -111,7 +110,7 @@ export function DeleteAccountPage() {
         <footer className={styles.footer}>
           <Link to="/privacy" className={styles.footerLink}>{t('public.privacyLink')}</Link>
         </footer>
-      </div>
+      </main>
     </div>
   );
 }

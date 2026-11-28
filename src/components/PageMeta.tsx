@@ -5,26 +5,56 @@ import {
   buildCanonicalUrl,
   DEFAULT_OG_IMAGE,
   DEFAULT_OG_IMAGE_HEIGHT,
+  DEFAULT_OG_IMAGE_TYPE,
   DEFAULT_OG_IMAGE_WIDTH,
   DEFAULT_SEO,
   ogLocaleFor,
   SITE_NAME,
 } from '../lib/seo';
 
-export interface PageMetaProps {
+interface BasePageMetaProps {
   /** Full document title (e.g. "FAQ | GameTrace"). */
   title: string;
-  /** Meta description for search engines and social cards. */
+  /** Optional meta description for search engines and social cards. */
   description?: string;
+}
+
+interface IndexablePageMetaProps extends BasePageMetaProps {
+  noIndex?: false;
   /** Route path used to build the canonical and og:url tags (e.g. "/faq"). */
-  canonicalPath?: string;
-  /** Marks utility, auth, and error pages as non-indexable. */
-  noIndex?: boolean;
-  /** Optional custom OG image URL (absolute). Defaults to site OG card. */
-  ogImage?: string;
+  canonicalPath: string;
   /** Alt text for the OG image. */
   ogImageAlt?: string;
 }
+
+interface NoIndexPageMetaProps extends BasePageMetaProps {
+  /** Marks utility, auth, protected, and error pages as non-indexable. */
+  noIndex: true;
+  canonicalPath?: never;
+  ogImageAlt?: never;
+}
+
+export type PageMetaProps = IndexablePageMetaProps | NoIndexPageMetaProps;
+
+const SOCIAL_META_KEYS: Array<['name' | 'property', string]> = [
+  ['property', 'og:type'],
+  ['property', 'og:site_name'],
+  ['property', 'og:url'],
+  ['property', 'og:title'],
+  ['property', 'og:description'],
+  ['property', 'og:image'],
+  ['property', 'og:image:type'],
+  ['property', 'og:image:width'],
+  ['property', 'og:image:height'],
+  ['property', 'og:image:alt'],
+  ['property', 'og:locale'],
+  ['property', 'og:locale:alternate'],
+  ['name', 'twitter:card'],
+  ['name', 'twitter:title'],
+  ['name', 'twitter:description'],
+  ['name', 'twitter:image'],
+  ['name', 'twitter:image:alt'],
+];
 
 function upsertMeta(attr: 'name' | 'property', key: string, content: string): void {
   let el = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`);
@@ -59,14 +89,11 @@ function removeLink(rel: string): void {
  * Open Graph, Twitter Card) for the active route without duplicating tags
  * already present in `index.html`.
  */
-export function PageMeta({
-  title,
-  description,
-  canonicalPath,
-  noIndex = false,
-  ogImage = DEFAULT_OG_IMAGE,
-  ogImageAlt = DEFAULT_SEO.ogImageAlt,
-}: PageMetaProps) {
+export function PageMeta(props: PageMetaProps) {
+  const { title, description, noIndex = false } = props;
+  const canonicalPath = noIndex ? undefined : props.canonicalPath;
+  const ogImageAlt = noIndex ? undefined : props.ogImageAlt;
+
   const { i18n } = useTranslation();
   const language: Language = i18n.language?.startsWith('pl') ? 'pl' : 'en';
 
@@ -74,44 +101,56 @@ export function PageMeta({
     const prevTitle = document.title;
     document.title = title;
 
+    if (noIndex) {
+      upsertMeta('name', 'robots', 'noindex, nofollow');
+      if (description) {
+        upsertMeta('name', 'description', description);
+      } else {
+        removeMeta('name', 'description');
+      }
+      removeLink('canonical');
+      for (const [attr, key] of SOCIAL_META_KEYS) {
+        removeMeta(attr, key);
+      }
+
+      return () => {
+        document.title = prevTitle;
+        removeMeta('name', 'robots');
+      };
+    }
+
     const effectiveDescription = description ?? DEFAULT_SEO.description;
-    const canonicalUrl = canonicalPath ? buildCanonicalUrl(canonicalPath) : null;
+    const effectiveAlt = ogImageAlt ?? DEFAULT_SEO.ogImageAlt;
+    const canonicalUrl = buildCanonicalUrl(canonicalPath!);
     const { primary: ogLocale, alternate: ogLocaleAlt } = ogLocaleFor(language);
 
     upsertMeta('name', 'description', effectiveDescription);
-    upsertMeta('name', 'robots', noIndex ? 'noindex, nofollow' : 'index, follow');
-
-    if (!noIndex && canonicalUrl) {
-      upsertLink('canonical', canonicalUrl);
-      upsertMeta('property', 'og:url', canonicalUrl);
-    } else {
-      removeLink('canonical');
-      removeMeta('property', 'og:url');
-    }
+    upsertMeta('name', 'robots', 'index, follow');
+    upsertLink('canonical', canonicalUrl);
 
     upsertMeta('property', 'og:type', 'website');
     upsertMeta('property', 'og:site_name', SITE_NAME);
+    upsertMeta('property', 'og:url', canonicalUrl);
     upsertMeta('property', 'og:title', title);
     upsertMeta('property', 'og:description', effectiveDescription);
-    upsertMeta('property', 'og:image', ogImage);
+    upsertMeta('property', 'og:image', DEFAULT_OG_IMAGE);
+    upsertMeta('property', 'og:image:type', DEFAULT_OG_IMAGE_TYPE);
     upsertMeta('property', 'og:image:width', DEFAULT_OG_IMAGE_WIDTH);
     upsertMeta('property', 'og:image:height', DEFAULT_OG_IMAGE_HEIGHT);
-    upsertMeta('property', 'og:image:alt', ogImageAlt);
+    upsertMeta('property', 'og:image:alt', effectiveAlt);
     upsertMeta('property', 'og:locale', ogLocale);
     upsertMeta('property', 'og:locale:alternate', ogLocaleAlt);
 
     upsertMeta('name', 'twitter:card', 'summary_large_image');
     upsertMeta('name', 'twitter:title', title);
     upsertMeta('name', 'twitter:description', effectiveDescription);
-    upsertMeta('name', 'twitter:image', ogImage);
+    upsertMeta('name', 'twitter:image', DEFAULT_OG_IMAGE);
+    upsertMeta('name', 'twitter:image:alt', effectiveAlt);
 
     return () => {
       document.title = prevTitle;
-      if (noIndex) {
-        removeMeta('name', 'robots');
-      }
     };
-  }, [title, description, canonicalPath, noIndex, ogImage, ogImageAlt, language]);
+  }, [title, description, canonicalPath, noIndex, ogImageAlt, language]);
 
   return null;
 }

@@ -86,7 +86,6 @@ export function DiscordCallbackPage() {
     <div className={styles.container}>
       <PageMeta
         title={tSeo('discordCallback.title')}
-        canonicalPath="/auth/discord/callback"
         noIndex
       />
       <div className={styles.center}>

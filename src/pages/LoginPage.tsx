@@ -45,7 +45,6 @@ export function LoginPage() {
       <PageMeta
         title={tSeo('login.title')}
         description={tSeo('login.description')}
-        canonicalPath="/login"
         noIndex
       />
       {/* ----------------------------------------------------------- */}

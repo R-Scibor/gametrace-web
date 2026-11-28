@@ -69,7 +69,6 @@ export function DeletionScheduledPage() {
     <div className={styles.page}>
       <PageMeta
         title={t('scheduled.documentTitle')}
-        canonicalPath="/account/deletion-scheduled"
         noIndex
       />
       <div className={styles.content}>

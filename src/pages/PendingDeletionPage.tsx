@@ -54,7 +54,6 @@ export function PendingDeletionPage() {
     <div className={styles.page}>
       <PageMeta
         title={t('pending.documentTitle')}
-        canonicalPath="/account/pending-deletion"
         noIndex
       />
       <div className={styles.content}>
