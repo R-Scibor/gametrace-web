@@ -19,7 +19,8 @@ RUN npm run build
 # serve
 FROM nginxinc/nginx-unprivileged:alpine
 USER 0
-RUN apk upgrade --no-cache
+ARG APK_UPGRADE_DATE=dev
+RUN echo "apk-upgrade:${APK_UPGRADE_DATE}" >/dev/null && apk upgrade --no-cache
 USER 101
 ARG GIT_SHA=dev
 ARG APP_VERSION=dev

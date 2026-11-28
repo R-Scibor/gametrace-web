@@ -10,6 +10,7 @@ on:
       - 'src/**'
       - 'test/**'
       - 'public/**'
+      - 'scripts/**'
       - 'index.html'
       - 'package.json'
       - 'package-lock.json'
@@ -29,6 +30,7 @@ on:
       - 'src/**'
       - 'test/**'
       - 'public/**'
+      - 'scripts/**'
       - 'index.html'
       - 'package.json'
       - 'package-lock.json'
@@ -105,6 +107,10 @@ jobs:
             type=sha,prefix=sha-,format=short
             type=raw,value=latest,enable={{is_default_branch}}
 
+      - name: Set daily APK cache key
+        id: apk-date
+        run: echo "date=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+
       - name: Build Docker image
         uses: docker/build-push-action@v7
         with:
@@ -117,6 +123,7 @@ jobs:
           build-args: |
             GIT_SHA=${{ github.sha }}
             APP_VERSION=${{ steps.meta.outputs.version || 'prod' }}
+            APK_UPGRADE_DATE=${{ steps.apk-date.outputs.date }}
 
       - name: Run Trivy Vulnerability Scan
         uses: aquasecurity/trivy-action@v0.36.0
@@ -140,6 +147,7 @@ jobs:
           build-args: |
             GIT_SHA=${{ github.sha }}
             APP_VERSION=${{ steps.meta.outputs.version || 'prod' }}
+            APK_UPGRADE_DATE=${{ steps.apk-date.outputs.date }}
 
   deploy:
     name: Deploy to Homelab
