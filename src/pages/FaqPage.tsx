@@ -271,9 +271,9 @@ export function FaqPage() {
                   <line x1="8" y1="11" x2="14" y2="11" />
                 </svg>
               </div>
-              <h3 className={styles.emptyTitle}>
+              <h2 className={styles.emptyTitle}>
                 {t('noMatches', { query: searchQuery })}
-              </h3>
+              </h2>
               <p className={styles.emptyText}>{t('noMatchesHint')}</p>
               <Button
                 variant="secondary"
@@ -299,7 +299,7 @@ export function FaqPage() {
 
         <aside className={styles.supportCard} aria-label={t('supportAria')}>
           <div className={styles.supportCopy}>
-            <h3 className={styles.supportTitle}>{t('supportBannerTitle')}</h3>
+            <h2 className={styles.supportTitle}>{t('supportBannerTitle')}</h2>
             <p className={styles.supportText}>{t('supportBannerText')}</p>
           </div>
           <div className={styles.supportActions}>

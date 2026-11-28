@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../components/ui';
 import { PageMeta } from '../components/PageMeta';
@@ -11,9 +11,8 @@ import { useAuthStore } from '../store/authStore';
 import styles from './DownloadPage.module.css';
 
 export function DownloadPage() {
-  const { t } = useTranslation('download');
+  const { t } = useTranslation(['download', 'welcome']);
   const { t: tSeo } = useTranslation('seo');
-  const navigate = useNavigate();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const { data: health } = useHealth();
   const version = releaseVersion(health?.version);
@@ -86,7 +85,7 @@ export function DownloadPage() {
       <div className={styles.grain} aria-hidden />
       <div className={styles.glow} aria-hidden />
 
-      <div className={styles.content}>
+      <main className={styles.content}>
         <header className={styles.hero}>
           <div className={styles.heroCopy}>
             <p className={styles.eyebrow}>
@@ -114,27 +113,13 @@ export function DownloadPage() {
                 {primaryLabel}
               </Button>
               {isAuthenticated ? (
-                <a
-                  href="/"
-                  className={styles.secondaryLink}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    navigate('/');
-                  }}
-                >
+                <Link to="/" className={styles.secondaryLink}>
                   {t('goToDashboard')}
-                </a>
+                </Link>
               ) : (
-                <a
-                  href="/welcome"
-                  className={styles.secondaryLink}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    navigate('/welcome');
-                  }}
-                >
+                <Link to="/welcome" className={styles.secondaryLink}>
                   {t('seeInBrowser')}
-                </a>
+                </Link>
               )}
             </div>
           </div>
@@ -184,7 +169,7 @@ export function DownloadPage() {
             </ol>
           </details>
         </section>
-      </div>
+      </main>
 
       <footer className={styles.footer} role="contentinfo">
         <div className={styles.footerInner}>
@@ -192,7 +177,15 @@ export function DownloadPage() {
             <span className={styles.footerDot} aria-hidden />
             <span>GAMETRACE</span>
           </div>
-          {version && <span className={styles.footerMeta}>v{version}</span>}
+          <nav className={styles.footerLinks} aria-label={t('welcome:footer.info')}>
+            <Link to="/faq" className={styles.footerLink}>
+              {t('welcome:footer.faq')}
+            </Link>
+            <Link to="/privacy" className={styles.footerLink}>
+              {t('welcome:footer.privacy')}
+            </Link>
+            {version && <span className={styles.footerMeta}>v{version}</span>}
+          </nav>
         </div>
       </footer>
     </div>

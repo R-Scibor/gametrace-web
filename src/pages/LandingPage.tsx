@@ -159,7 +159,7 @@ export function LandingPage() {
       <div className={styles.grain} aria-hidden />
       <div className={styles.glow} aria-hidden />
 
-      <div className={styles.content}>
+      <main className={styles.content}>
         <div className={styles.topBar}>
           <Link to="/welcome" className={styles.topBarBrand} aria-label="GameTrace">
             <img
@@ -656,7 +656,7 @@ export function LandingPage() {
             </article>
           </div>
         </section>
-      </div>
+      </main>
 
       <footer className={styles.footer} role="contentinfo">
         <div className={styles.footerInner}>
@@ -670,7 +670,7 @@ export function LandingPage() {
             <p className={styles.footerTagline}>{t('footer.tagline')}</p>
           </div>
           <nav className={styles.footerCol} aria-label={t('footer.product')}>
-            <h4>{t('footer.product')}</h4>
+            <p className={styles.footerHeading}>{t('footer.product')}</p>
             <Link to="/download/" className={styles.footerLink}>
               {t('footer.download')}
             </Link>
@@ -680,14 +680,14 @@ export function LandingPage() {
           </nav>
           {serverJoinUrl ? (
             <nav className={styles.footerCol} aria-label={t('footer.community')}>
-              <h4>{t('footer.community')}</h4>
+              <p className={styles.footerHeading}>{t('footer.community')}</p>
               <a href={serverJoinUrl} className={styles.footerLink} target="_blank" rel="noopener noreferrer">
                 {t('footer.discord')}
               </a>
             </nav>
           ) : null}
           <nav className={styles.footerCol} aria-label={t('footer.info')}>
-            <h4>{t('footer.info')}</h4>
+            <p className={styles.footerHeading}>{t('footer.info')}</p>
             <Link to="/faq" className={styles.footerLink}>
               {t('footer.faq')}
             </Link>

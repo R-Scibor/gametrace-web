@@ -48,34 +48,36 @@ export function FaqItem({
       id={`q-${question.id}`}
     >
       <div className={styles.header}>
-        <button
-          type="button"
-          id={triggerId}
-          aria-expanded={isOpen}
-          aria-controls={regionId}
-          className={styles.trigger}
-          onClick={onToggle}
-        >
-          <div className={styles.titleWrapper}>
-            {question.badge && <span className={styles.badge}>{question.badge}</span>}
-            <span className={styles.questionText}>{question.question}</span>
-          </div>
+        <h3 className={styles.heading}>
+          <button
+            type="button"
+            id={triggerId}
+            aria-expanded={isOpen}
+            aria-controls={regionId}
+            className={styles.trigger}
+            onClick={onToggle}
+          >
+            <div className={styles.titleWrapper}>
+              {question.badge && <span className={styles.badge}>{question.badge}</span>}
+              <span className={styles.questionText}>{question.question}</span>
+            </div>
 
-          <span className={styles.chevron} aria-hidden>
-            <svg
-              viewBox="0 0 24 24"
-              width="16"
-              height="16"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <polyline points="6 9 12 15 18 9" />
-            </svg>
-          </span>
-        </button>
+            <span className={styles.chevron} aria-hidden>
+              <svg
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </span>
+          </button>
+        </h3>
 
         <div className={styles.actions}>
           <button
