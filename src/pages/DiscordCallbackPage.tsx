@@ -3,6 +3,7 @@ import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { useAuth } from '../hooks/useAuth';
+import { PageMeta } from '../components/PageMeta';
 import { useAuthStore } from '../store/authStore';
 import { clearDiscordHandoff, readDiscordHandoff } from '../lib/discordOAuth';
 import styles from './DiscordCallbackPage.module.css';
@@ -51,6 +52,7 @@ function prepareAttempt(params: URLSearchParams, t: TFunction<'auth'>): Attempt 
  */
 export function DiscordCallbackPage() {
   const { t } = useTranslation('auth');
+  const { t: tSeo } = useTranslation('seo');
   const [params] = useSearchParams();
   const { isAuthenticated, handleDiscordLogin, error: exchangeError } = useAuth();
   const pendingDeletion = useAuthStore((s) => s.pendingDeletion);
@@ -82,6 +84,11 @@ export function DiscordCallbackPage() {
 
   return (
     <div className={styles.container}>
+      <PageMeta
+        title={tSeo('discordCallback.title')}
+        canonicalPath="/auth/discord/callback"
+        noIndex
+      />
       <div className={styles.center}>
         <h1 className={styles.title}>
           Game<span className={styles.titleAccent}>Trace</span>

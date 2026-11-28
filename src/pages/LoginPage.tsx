@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../hooks/useAuth';
 import { useHealth } from '../hooks/useHealth';
 import { Button, FieldError } from '../components/ui';
+import { PageMeta } from '../components/PageMeta';
 import { LanguageSelect } from '../components/ui/LanguageSelect';
 import { setActiveLanguage } from '../i18n';
 import type { Language } from '../i18n/resolve';
@@ -16,6 +17,7 @@ import styles from './LoginPage.module.css';
 
 export function LoginPage() {
   const { t, i18n } = useTranslation(['auth', 'common']);
+  const { t: tSeo } = useTranslation('seo');
   const { isAuthenticated, handleLinkLogin, loading, error, setError } = useAuth();
   const { data: health } = useHealth();
   const version = releaseVersion(health?.version);
@@ -40,6 +42,12 @@ export function LoginPage() {
 
   return (
     <div className={styles.viewport}>
+      <PageMeta
+        title={tSeo('login.title')}
+        description={tSeo('login.description')}
+        canonicalPath="/login"
+        noIndex
+      />
       {/* ----------------------------------------------------------- */}
       {/* LEFT STAGE: 3D Off-Angle Cover Wall (Ambient Visual Drift)  */}
       {/* ----------------------------------------------------------- */}

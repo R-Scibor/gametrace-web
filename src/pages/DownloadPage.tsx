@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../components/ui';
+import { PageMeta } from '../components/PageMeta';
 import { ApkQrCode } from '../components/welcome/ApkQrCode';
 import { APK_DOWNLOAD_PATH, isApkDownloadReady } from '../lib/apkDownload';
 import { releaseVersion } from '../lib/version';
@@ -11,6 +12,7 @@ import styles from './DownloadPage.module.css';
 
 export function DownloadPage() {
   const { t } = useTranslation('download');
+  const { t: tSeo } = useTranslation('seo');
   const navigate = useNavigate();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const { data: health } = useHealth();
@@ -75,6 +77,12 @@ export function DownloadPage() {
 
   return (
     <div className={styles.page}>
+      <PageMeta
+        title={tSeo('download.title')}
+        description={tSeo('download.description')}
+        canonicalPath="/download/"
+        ogImageAlt={tSeo('ogImageAlt')}
+      />
       <div className={styles.grain} aria-hidden />
       <div className={styles.glow} aria-hidden />
 

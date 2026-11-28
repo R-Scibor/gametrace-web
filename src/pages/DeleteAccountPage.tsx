@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { PageMeta } from '../components/PageMeta';
 import { setActiveLanguage } from '../i18n';
 import type { Language } from '../i18n/resolve';
 import { LanguageSelect } from '../components/ui/LanguageSelect';
@@ -13,15 +13,8 @@ import styles from './DeleteAccountPage.module.css';
  *  signed-out visitor — a Play reviewer hits this cold. */
 export function DeleteAccountPage() {
   const { t, i18n } = useTranslation('account');
+  const { t: tSeo } = useTranslation('seo');
   const language = (i18n.language === 'en' ? 'en' : 'pl') as Language;
-
-  useEffect(() => {
-    const prev = document.title;
-    document.title = t('public.documentTitle');
-    return () => {
-      document.title = prev;
-    };
-  }, [t, i18n.language]);
 
   const graceDays = useGraceDays();
   const steps = listOf(t('public.steps', { returnObjects: true }));
@@ -31,6 +24,12 @@ export function DeleteAccountPage() {
 
   return (
     <div className={styles.page}>
+      <PageMeta
+        title={t('public.documentTitle')}
+        description={tSeo('deleteAccount.description')}
+        canonicalPath="/delete-account"
+        noIndex
+      />
       <div className={styles.grain} aria-hidden />
       <div className={styles.glow} aria-hidden />
 

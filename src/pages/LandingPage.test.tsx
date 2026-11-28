@@ -52,6 +52,10 @@ test('LandingPage renders ecosystem gateway sections', async () => {
     'href',
     '/privacy',
   );
+  expect(screen.getByRole('link', { name: /^pobierz$/i })).toHaveAttribute(
+    'href',
+    '/download/',
+  );
 });
 
 test('LandingPage hides APK download when artifact is missing', async () => {

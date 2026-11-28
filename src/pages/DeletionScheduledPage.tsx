@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { DeletionStatusPanel } from '../components/account/DeletionStatusPanel';
+import { PageMeta } from '../components/PageMeta';
 import {
   isDeletionStatus,
   isScheduledDeletionConsumed,
@@ -30,15 +31,6 @@ export function DeletionScheduledPage() {
     const fromState = isDeletionStatus(location.state) ? location.state : null;
     return fromState ?? readScheduledDeletion();
   }, [location.state]);
-
-  useEffect(() => {
-    if (!status) return;
-    const prev = document.title;
-    document.title = t('scheduled.documentTitle');
-    return () => {
-      document.title = prev;
-    };
-  }, [t, status]);
 
   // Closes the window opened by the confirm dialog. Unconditional: leaving it
   // open would disable 401 auto-logout for the rest of the session.
@@ -75,6 +67,11 @@ export function DeletionScheduledPage() {
 
   return (
     <div className={styles.page}>
+      <PageMeta
+        title={t('scheduled.documentTitle')}
+        canonicalPath="/account/deletion-scheduled"
+        noIndex
+      />
       <div className={styles.content}>
         <p className={styles.eyebrow}>{t('scheduled.eyebrow')}</p>
         <h1 className={styles.title}>{t('scheduled.title')}</h1>

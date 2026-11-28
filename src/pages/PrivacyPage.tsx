@@ -1,6 +1,7 @@
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { PageMeta } from '../components/PageMeta';
 import { setActiveLanguage } from '../i18n';
 import type { Language } from '../i18n/resolve';
 import { LanguageSelect } from '../components/ui/LanguageSelect';
@@ -21,15 +22,8 @@ export { PRIVACY_CONTACT_EMAIL };
 
 export function PrivacyPage() {
   const { t, i18n } = useTranslation('privacy');
+  const { t: tSeo } = useTranslation('seo');
   const language = (i18n.language === 'en' ? 'en' : 'pl') as Language;
-
-  useEffect(() => {
-    const prev = document.title;
-    document.title = t('documentTitle');
-    return () => {
-      document.title = prev;
-    };
-  }, [t, i18n.language]);
 
   const graceDays = useGraceDays();
   const sections = useMemo(
@@ -44,6 +38,12 @@ export function PrivacyPage() {
 
   return (
     <div className={styles.page}>
+      <PageMeta
+        title={t('documentTitle')}
+        description={tSeo('privacy.description')}
+        canonicalPath="/privacy"
+        ogImageAlt={tSeo('ogImageAlt')}
+      />
       <div className={styles.grain} aria-hidden />
       <div className={styles.glow} aria-hidden />
 

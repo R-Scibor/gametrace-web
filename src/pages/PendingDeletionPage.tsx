@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { PageMeta } from '../components/PageMeta';
 import { useMutation } from '@tanstack/react-query';
 import { cancelDeletion } from '../api/profile';
 import { clearScheduledDeletion } from '../lib/accountDeletion';
@@ -25,14 +25,6 @@ export function PendingDeletionPage() {
   const pendingDeletion = useAuthStore((s) => s.pendingDeletion);
   const setPendingDeletion = useAuthStore((s) => s.setPendingDeletion);
   const pushToast = useToastStore((s) => s.pushToast);
-
-  useEffect(() => {
-    const prev = document.title;
-    document.title = t('pending.documentTitle');
-    return () => {
-      document.title = prev;
-    };
-  }, [t]);
 
   const cancel = useMutation({
     mutationFn: cancelDeletion,
@@ -60,6 +52,11 @@ export function PendingDeletionPage() {
 
   return (
     <div className={styles.page}>
+      <PageMeta
+        title={t('pending.documentTitle')}
+        canonicalPath="/account/pending-deletion"
+        noIndex
+      />
       <div className={styles.content}>
         <p className={styles.eyebrow}>{t('pending.eyebrow')}</p>
         <h1 className={styles.title}>{t('pending.title')}</h1>

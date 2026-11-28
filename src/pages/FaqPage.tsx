@@ -6,6 +6,7 @@ import { setActiveLanguage } from '../i18n';
 import type { Language } from '../i18n/resolve';
 import { LanguageSelect } from '../components/ui/LanguageSelect';
 import { Button } from '../components/ui';
+import { PageMeta } from '../components/PageMeta';
 import { FaqSearch } from '../components/faq/FaqSearch';
 import { FaqCategoryNav } from '../components/faq/FaqCategoryNav';
 import { FaqAccordion } from '../components/faq/FaqAccordion';
@@ -26,6 +27,7 @@ function matchesQuestion(q: FaqQuestionData, qLower: string): boolean {
 export function FaqPage() {
   const serverJoinUrl = getDiscordServerJoinUrl();
   const { t, i18n } = useTranslation('faq');
+  const { t: tSeo } = useTranslation('seo');
   const location = useLocation();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const language = (i18n.language === 'en' ? 'en' : 'pl') as Language;
@@ -47,15 +49,6 @@ export function FaqPage() {
     }
     return initial;
   });
-
-  // Set document title
-  useEffect(() => {
-    const prev = document.title;
-    document.title = t('documentTitle');
-    return () => {
-      document.title = prev;
-    };
-  }, [t]);
 
   // Load raw sections from i18n
   const rawSections = useMemo(() => {
@@ -187,6 +180,12 @@ export function FaqPage() {
 
   return (
     <div className={styles.page}>
+      <PageMeta
+        title={t('documentTitle')}
+        description={tSeo('faq.description')}
+        canonicalPath="/faq"
+        ogImageAlt={tSeo('ogImageAlt')}
+      />
       <div className={styles.grain} aria-hidden />
       <div className={styles.glow} aria-hidden />
 

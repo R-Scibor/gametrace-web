@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../store/authStore';
 import { Button } from '../components/ui';
+import { PageMeta } from '../components/PageMeta';
 import { LanguageSelect } from '../components/ui/LanguageSelect';
 import { setActiveLanguage } from '../i18n';
 import type { Language } from '../i18n/resolve';
@@ -85,6 +86,7 @@ export function LandingPage() {
   const botInviteUrl = getDiscordBotInviteUrl();
   const serverJoinUrl = getDiscordServerJoinUrl();
   const { t, i18n } = useTranslation('welcome');
+  const { t: tSeo } = useTranslation('seo');
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
@@ -148,6 +150,12 @@ export function LandingPage() {
 
   return (
     <div className={styles.page}>
+      <PageMeta
+        title={tSeo('welcome.title')}
+        description={tSeo('welcome.description')}
+        canonicalPath="/welcome"
+        ogImageAlt={tSeo('ogImageAlt')}
+      />
       <div className={styles.grain} aria-hidden />
       <div className={styles.glow} aria-hidden />
 
@@ -663,11 +671,9 @@ export function LandingPage() {
           </div>
           <nav className={styles.footerCol} aria-label={t('footer.product')}>
             <h4>{t('footer.product')}</h4>
-            {apkAvailable === true ? (
-              <a href={APK_DOWNLOAD_PATH} className={styles.footerLink}>
-                {t('footer.download')}
-              </a>
-            ) : null}
+            <Link to="/download/" className={styles.footerLink}>
+              {t('footer.download')}
+            </Link>
             <Link to={isAuthenticated ? '/' : '/login'} className={styles.footerLink}>
               {isAuthenticated ? t('topBar.dashboard') : t('footer.login')}
             </Link>
