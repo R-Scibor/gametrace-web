@@ -42,16 +42,22 @@ export function DownloadPage() {
     setApkAvailable(false);
   };
 
+  const isSsr = typeof window === 'undefined';
+
   const primaryLabel =
     apkAvailable === null
-      ? t('primary.checking')
+      ? isSsr
+        ? t('primary.download')
+        : t('primary.checking')
       : apkAvailable
         ? t('primary.download')
         : t('primary.unavailable');
 
   const statusLabel =
     apkAvailable === null
-      ? t('status.checking')
+      ? isSsr
+        ? t('status.ready')
+        : t('status.checking')
       : apkAvailable
         ? t('status.ready')
         : t('status.unavailable');

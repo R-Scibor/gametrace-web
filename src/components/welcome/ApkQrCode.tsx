@@ -46,11 +46,19 @@ export function ApkQrCode({
     };
   }, [visible, size, targetUrl]);
 
-  if (!visible || !dataUrl) return null;
+  if (!visible) return null;
 
   return (
     <div className={styles.wrap}>
-      <img src={dataUrl} alt="" className={styles.qr} width={size} height={size} />
+      {dataUrl ? (
+        <img src={dataUrl} alt="" className={styles.qr} width={size} height={size} />
+      ) : (
+        <div
+          className={`${styles.qr} ${styles.placeholder}`}
+          style={{ width: size, height: size }}
+          aria-hidden
+        />
+      )}
       {resolvedCaption ? <p className={styles.caption}>{resolvedCaption}</p> : null}
     </div>
   );

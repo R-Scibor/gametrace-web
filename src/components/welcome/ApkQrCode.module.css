@@ -8,10 +8,15 @@
 
 .qr {
   display: block;
+  box-sizing: content-box;
   border: 1px solid var(--border-bright);
   border-radius: 4px;
   padding: 6px;
   background: var(--bg);
+}
+
+.placeholder {
+  opacity: 0.45;
 }
 
 .caption {
