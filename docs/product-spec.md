@@ -278,7 +278,16 @@ fixed punctuation rule:
   year in the app locale (`pl-PL` gives `08.12.2026, 12:44`, `en-GB` gives `08/12/2026, 12:44`): the picker label,
   the overlap notice, the delete dialog, the first played tile (`formatDateFull`). Trend chart axes show day and
   month (`08.12`) or month and year (`12.2026`), and the tooltip shows the full date and the duration.
-- Durations formatted as `Xh Ym` (or `Ym`); helper shared across pages.
+- Durations formatted as `Xh Ym` (or `Ym`); helper shared across pages. Minutes are rounded to the **nearest**
+  minute (30 s and above rounds up), in `formatDuration` and `durationParts` alike, so ranking rows, library
+  cards, session rows and totals use one rule. The sum of rounded rows can still differ from the rounded total
+  by a minute, because each value is rounded on its own. Live timers and the voice recording clock keep counting
+  elapsed seconds and are not rounded.
+- **Last played** (`Ostatnio grane`) is counted from the session **end** on the library card and on the game page.
+  The value comes from the backend (`last_played` of `GET /games` and `GET /games/{id}/stats`), which before
+  counted the library from the session start. The matching backend change is on branch `fix/wkck6-usability` of
+  gametrace-backend. A running session counts as now, and `ERROR` sessions are left out unless a game has only
+  those. The web app needs no change for this.
 - Live timer ticks client-side every second from `start_time` (ported `LiveTimer`).
 
 ## 13. Testing Strategy
