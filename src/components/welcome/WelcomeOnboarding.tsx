@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../ui/Button';
@@ -144,9 +144,7 @@ export function WelcomeOnboarding({
   const [serverJoinOpened, setServerJoinOpened] = useState(false);
   const [showQr, setShowQr] = useState(false);
 
-  if (!open) return null;
-
-  const resetAndClose = () => {
+  const resetAndClose = useCallback(() => {
     setStep(1);
     setStep2Mode(defaultStep2Mode);
     setDiscordStarting(false);
@@ -155,7 +153,21 @@ export function WelcomeOnboarding({
     setServerJoinOpened(false);
     setShowQr(false);
     onClose();
-  };
+  }, [defaultStep2Mode, onClose]);
+
+  // Esc closes the wizard like the other dialogs (Modal). Skip if something on top
+  // already handled Esc.
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      resetAndClose();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [open, resetAndClose]);
+
+  if (!open) return null;
 
   const handleBack = () => {
     if (step === 2 && step2Mode === 'discord') {

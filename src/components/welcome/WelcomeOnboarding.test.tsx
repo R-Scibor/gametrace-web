@@ -472,3 +472,22 @@ test('back button returns from discord mode to choose mode', async () => {
   expect(screen.getByRole('heading', { name: 'Jak chcesz założyć konto' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: /Mam już kod/i })).toBeInTheDocument();
 });
+
+test('Escape closes the welcome wizard', async () => {
+  const user = userEvent.setup();
+  const onClose = vi.fn();
+
+  renderAppRoutes(
+    <Route
+      path="/welcome"
+      element={
+        <WelcomeOnboarding open onClose={onClose} apkAvailable={false} isAuthenticated={false} onApkUnavailable={() => {}} />
+      }
+    />,
+    { route: '/welcome' },
+  );
+
+  expect(screen.getByRole('dialog')).toBeInTheDocument();
+  await user.keyboard('{Escape}');
+  expect(onClose).toHaveBeenCalledTimes(1);
+});
