@@ -1059,3 +1059,28 @@ test.each([
   await waitFor(() => expect(captured.body).not.toBeNull());
   expect(captured.body).toEqual({ end_time: end });
 });
+
+test('a discard whose history step goes nowhere does not switch off the unsaved changes prompt', async () => {
+  server.use(
+    http.get('/api/v1/sessions/2', () => HttpResponse.json(fixtures.sessionError)),
+    http.delete('/api/v1/sessions/2', () => new HttpResponse(null, { status: 204 })),
+  );
+  const user = userEvent.setup();
+  // Opened directly, so there is no earlier entry for the discard's navigate(-1).
+  renderAppRoutes(
+    <>
+      <Route path="/sessions/:id/edit" element={<SessionFormPage />} />
+      <Route path="/" element={<div>Dashboard</div>} />
+    </>,
+    { route: '/sessions/2/edit' },
+  );
+
+  await user.click(await screen.findByRole('button', { name: /Odrzuć sesję/i }));
+  await act(() => new Promise((r) => setTimeout(r, 400)));
+  expect(screen.queryByText('Dashboard')).not.toBeInTheDocument();
+
+  setTime('session-end', localInput(new Date(FROZEN.getTime() - 60 * 60 * 1000)));
+  await user.click(screen.getByRole('button', { name: /Anuluj/i }));
+  expect(await screen.findByText('PORZUCIĆ ZMIANY?')).toBeInTheDocument();
+  expect(screen.queryByText('Dashboard')).not.toBeInTheDocument();
+});

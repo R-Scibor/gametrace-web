@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import type { FormEvent } from 'react';
-import { useParams, useNavigate, useSearchParams, useBlocker } from 'react-router-dom';
+import { useParams, useNavigate, useLocation, useSearchParams, useBlocker } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useProfile } from '../hooks/useProfile';
 import { useSession } from '../hooks/useSession';
@@ -170,10 +170,31 @@ function SessionForm() {
     ({ currentLocation, nextLocation }) =>
       isDirty && !leaving.current && currentLocation.pathname !== nextLocation.pathname,
   );
+  const location = useLocation();
+  const locationKeyRef = useRef(location.key);
+  useEffect(() => {
+    locationKeyRef.current = location.key;
+  }, [location.key]);
+  const leavingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => {
+    return () => {
+      if (leavingTimer.current) clearTimeout(leavingTimer.current);
+    };
+  }, []);
   const goTo = (to: string | number) => {
     leaving.current = true;
+    const keyBefore = locationKeyRef.current;
+    if (leavingTimer.current) clearTimeout(leavingTimer.current);
     if (typeof to === 'number') navigate(to);
     else navigate(to);
+    // A history step with nowhere to go (for example discard from a directly opened
+    // page) does nothing. Without this the flag would stay set and the next attempt to
+    // leave with unsaved changes would not be held. A history step is applied later,
+    // so check after a short delay rather than right away.
+    leavingTimer.current = setTimeout(() => {
+      leavingTimer.current = null;
+      if (locationKeyRef.current === keyBefore) leaving.current = false;
+    }, 300);
   };
 
   const handleCancel = () => {
