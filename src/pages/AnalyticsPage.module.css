@@ -175,6 +175,14 @@
   .activityBlock {
     flex-direction: column;
   }
+  /* Stacked, the rail's flex-basis 0 (sized for the side-by-side row on desktop)
+     collapses it to its header, hiding the game ranking. Let it size to content. */
+  .activityRail {
+    flex: none;
+    min-height: auto;
+    max-height: none;
+    overflow: visible;
+  }
 }
 
 @media (max-width: 560px) {
