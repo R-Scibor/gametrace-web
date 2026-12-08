@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useGame } from '../../hooks/useGames';
 import { useGameLadder } from '../../hooks/useGameLadder';
 import { Skeleton } from '../ui';
 import styles from './GameSelect.module.css';
@@ -195,13 +196,24 @@ export function GameSelect({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeKey, id]);
 
+  // A game can be absent from the picker (the picker lists the library, which leaves out
+  // unaccepted "to review" games), so an existing session's game is fetched by id.
+  const knownLocally =
+    value !== '' &&
+    (ladder.selectedMeta?.id === value || ladder.pickerGames.some((g) => g.id === value));
+  const fetchedGame = useGame(value === '' ? 0 : value, undefined, {
+    enabled: value !== '' && !knownLocally && !ladder.isPickerLoading,
+  });
+
   if (ladder.isPickerLoading) return <Skeleton height={46} />;
+  if (value !== '' && !knownLocally && fetchedGame.isLoading) return <Skeleton height={46} />;
 
   const selectedName =
     value === ''
       ? null
       : (ladder.selectedMeta?.id === value ? ladder.selectedMeta.primary_name : null) ??
         ladder.pickerGames.find((g) => g.id === value)?.primary_name ??
+        fetchedGame.data?.primary_name ??
         null;
 
   if (selectedName && !editing) {

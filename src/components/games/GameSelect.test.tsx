@@ -600,3 +600,17 @@ test('a disabled chip does not show the dead change action', async () => {
   expect(chip).toBeDisabled();
   expect(chip).not.toHaveTextContent('zmień');
 });
+
+test('shows the name of a preset game that the picker does not list', async () => {
+  // Game 3 is NEEDS_REVIEW, so it is not in the library picker. Without a fetch by id the
+  // field for a session of such a game came up empty.
+  const client = createTestQueryClient();
+  render(
+    <QueryClientProvider client={client}>
+      <GameSelect id="session-game" value={3} onChange={vi.fn()} disabled aria-label="Gra" />
+    </QueryClientProvider>,
+  );
+  await waitFor(() =>
+    expect(screen.getByRole('button', { name: 'Gra' })).toHaveTextContent('Nieznana Gra'),
+  );
+});

@@ -91,12 +91,12 @@ async function getAllGamesForPicker(): Promise<Game[]> {
 }
 
 /** Single game lookup — cache first, then GET /games/{id} */
-export function useGame(gameId: number, seed?: Game) {
+export function useGame(gameId: number, seed?: Game, options?: { enabled?: boolean }) {
   const queryClient = useQueryClient();
   return useQuery({
     queryKey: qk.game(gameId),
     queryFn: () => fetchGameById(gameId, queryClient),
-    enabled: !!gameId,
+    enabled: !!gameId && (options?.enabled ?? true),
     placeholderData: seed,
   });
 }
