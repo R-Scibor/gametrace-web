@@ -41,14 +41,16 @@ export function validateManualSessionBounds(input: {
 export function legalCreateRange(
   now: Date,
   formatLocal: (iso: string) => string,
+  /** Reads a `YYYY-MM-DDTHH:mm` value as an instant. Defaults to the browser zone. */
+  parseLocal: (value: string) => Date = (value) => new Date(value),
 ): { start: string; end: string } {
   const endLocal = formatLocal(now.toISOString());
   for (const hours of [1, 2]) {
     const start = new Date(now.getTime() - hours * 60 * 60 * 1000);
     const startLocal = formatLocal(start.toISOString());
     const code = validateManualSessionBounds({
-      start: new Date(startLocal),
-      end: new Date(endLocal),
+      start: parseLocal(startLocal),
+      end: parseLocal(endLocal),
       now,
       isCreate: true,
     });

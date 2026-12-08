@@ -1,7 +1,8 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import type { FormEvent, MouseEvent } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { useProfile } from '../hooks/useProfile';
 import { useSession } from '../hooks/useSession';
 import { ConflictNotice } from '../components/ConflictNotice';
 import { BackLink, Button, EmptyState, Skeleton, ConfirmDialog, FieldError, DateTimePicker } from '../components/ui';
@@ -12,6 +13,7 @@ import {
   useDiscardSession,
   useDeleteSession,
 } from '../hooks/useSessions';
+import { isoToZonedValue, resolveTimeZone, zonedValueToDate } from '../lib/dateTime';
 import { classifyConflict, parseConflict } from '../lib/conflict';
 import { consumeVoiceTranscriptPrefill } from '../lib/voicePrefill';
 import {
@@ -23,13 +25,6 @@ import {
 import type { SessionBoundCode } from '../lib/sessionBounds';
 
 import styles from './SessionFormPage.module.css';
-
-const toLocalDatetime = (iso: string) => {
-  if (!iso) return '';
-  const d = new Date(iso);
-  const pad = (n: number) => n.toString().padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-};
 
 interface InitialValues {
   gameId: number | '';
@@ -78,6 +73,20 @@ function SessionForm() {
 
   const { data: session, isLoading } = useSession(sessionId, isEditing);
 
+  // The form reads and writes wall clocks in the profile timezone, the same one the lists
+  // use, so a session shows the same time in the history and in its edit form whatever the
+  // browser zone is. Hydration waits for the profile so it never reads the wrong zone.
+  const { data: profile, isLoading: profileLoading } = useProfile();
+  const timeZone = resolveTimeZone(profile?.timezone);
+  const toLocalDatetime = useCallback(
+    (iso: string) => isoToZonedValue(iso, timeZone),
+    [timeZone],
+  );
+  const toInstant = useCallback(
+    (value: string) => zonedValueToDate(value, timeZone) ?? new Date(Number.NaN),
+    [timeZone],
+  );
+
   const createMut = useCreateSession();
   const updateMut = usePatchSession(sessionId, session?.game_id);
   const discardMut = useDiscardSession(sessionId, session?.game_id);
@@ -90,6 +99,7 @@ function SessionForm() {
 
   /* eslint-disable react-hooks/set-state-in-effect -- one-time form hydration from fetched session */
   useEffect(() => {
+    if (profileLoading) return;
     if (session && isEditing && !initialized) {
       const initGameId = session.game_id;
       const initStart = toLocalDatetime(session.start_time);
@@ -122,7 +132,7 @@ function SessionForm() {
           setEndTime(qEnd);
         }
       } else {
-        const range = legalCreateRange(new Date(), toLocalDatetime);
+        const range = legalCreateRange(new Date(), toLocalDatetime, toInstant);
         initStart = range.start;
         initEnd = range.end;
         setStartTime(range.start);
@@ -131,7 +141,7 @@ function SessionForm() {
       setInitialValues({ gameId: initGameId, startTime: initStart, endTime: initEnd });
       setInitialized(true);
     }
-  }, [session, isEditing, initialized, searchParams]);
+  }, [session, isEditing, initialized, searchParams, profileLoading, toLocalDatetime, toInstant]);
   /* eslint-enable react-hooks/set-state-in-effect */
 
   const clearConflict = () => setDismissedConflict(true);
@@ -190,7 +200,7 @@ function SessionForm() {
     setDiscardTarget(null);
   };
 
-  if (isEditing && isLoading) return <SessionFormSkeleton />;
+  if ((isEditing && isLoading) || profileLoading) return <SessionFormSkeleton />;
 
   if (isEditing && session?.status === 'ONGOING') {
     return (
@@ -220,8 +230,8 @@ function SessionForm() {
     }
     const startInstant = isEditing && session
       ? new Date(session.start_time)
-      : new Date(startTime);
-    const endInstant = new Date(endTime);
+      : toInstant(startTime);
+    const endInstant = toInstant(endTime);
     const code = validateManualSessionBounds({
       start: startInstant,
       end: endInstant,
@@ -235,15 +245,17 @@ function SessionForm() {
 
     if (isEditing) {
       updateMut.mutate(
-        { end_time: endTime ? new Date(endTime).toISOString() : undefined },
-        { onSuccess: () => navigate(-1) },
+        { end_time: endTime ? endInstant.toISOString() : undefined },
+        // To the game page, like Cancel, rather than back in history, which could be
+        // the empty add form the user came from.
+        { onSuccess: () => navigate(`/library/${session?.game_id ?? ''}`) },
       );
     } else {
       createMut.mutate(
         {
           game_id: Number(gameId),
-          start_time: new Date(startTime).toISOString(),
-          end_time: new Date(endTime).toISOString(),
+          start_time: toInstant(startTime).toISOString(),
+          end_time: endInstant.toISOString(),
         },
         { onSuccess: () => navigate('/') },
       );
@@ -305,8 +317,17 @@ function SessionForm() {
               }}
               disabled={isEditing || pending}
               invalid={isStartError}
-              describedBy={isStartError ? 'session-start-error' : undefined}
+              describedBy={
+                [isStartError && 'session-start-error', isEditing && 'session-start-hint']
+                  .filter(Boolean)
+                  .join(' ') || undefined
+              }
             />
+            {isEditing && (
+              <p id="session-start-hint" className={styles.fieldHint}>
+                {t('fields.startLocked')}
+              </p>
+            )}
             {isStartError && (
               <FieldError id="session-start-error">
                 {shown && t(`bounds.${shown}`)}

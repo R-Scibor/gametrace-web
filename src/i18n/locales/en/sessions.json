@@ -12,6 +12,7 @@
     "gameRequired": "Choose a game first",
     "start": "Start",
     "end": "End",
+    "startLocked": "The start of a session cannot be changed once it is saved. Times use the timezone from your profile.",
     "systemNote": "System note",
     "transcriptPreview": "Transcript preview",
     "transcriptHint": "Preview only: it isn't saved with the session."

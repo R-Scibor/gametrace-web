@@ -75,17 +75,103 @@ export function shiftDay(year: number, month: number, day: number, delta: number
   return { year: d.getFullYear(), month: d.getMonth(), day: d.getDate() };
 }
 
-/** The field label, in the app language rather than the browser's, e.g. "17 lis 2026, 20:54". */
+/**
+ * The field label in the app language. Same numeric layout as `formatDate`
+ * (e.g. "17.11.2026, 20:54"), so a date reads the same in the picker, in the
+ * overlap notice and everywhere else outside the compact lists.
+ */
 export function formatLocalValue(value: string): string | null {
   const p = parseLocalValue(value);
   if (!p) return null;
-  return new Date(p.year, p.month, p.day, p.hours, p.minutes).toLocaleString(intlLocale(i18n.language), {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+  // The value is a wall clock, not an instant: format it as UTC so the browser
+  // timezone (and its DST gaps) cannot move it.
+  return new Date(Date.UTC(p.year, p.month, p.day, p.hours, p.minutes)).toLocaleString(
+    intlLocale(i18n.language),
+    {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: 'UTC',
+    },
+  );
+}
+
+/** The IANA zone of this browser, or UTC when it cannot be read. */
+export function browserTimeZone(): string {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+  } catch {
+    return 'UTC';
+  }
+}
+
+function isValidZone(timeZone: string): boolean {
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** The profile zone when it is a valid IANA name, otherwise the browser zone. */
+export function resolveTimeZone(timeZone: string | null | undefined): string {
+  return timeZone && isValidZone(timeZone) ? timeZone : browserTimeZone();
+}
+
+const zoneFormatters = new Map<string, Intl.DateTimeFormat>();
+
+function zoneParts(ms: number, timeZone: string): LocalParts {
+  let fmt = zoneFormatters.get(timeZone);
+  if (!fmt) {
+    fmt = new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      hourCycle: 'h23',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+    zoneFormatters.set(timeZone, fmt);
+  }
+  const get = (type: string) => Number(fmt.formatToParts(ms).find((x) => x.type === type)?.value);
+  return {
+    year: get('year'),
+    month: get('month') - 1,
+    day: get('day'),
+    hours: get('hour') % 24,
+    minutes: get('minute'),
+  };
+}
+
+/** The wall clock `YYYY-MM-DDTHH:mm` an instant shows in `timeZone`. Empty for an empty input. */
+export function isoToZonedValue(iso: string, timeZone: string): string {
+  if (!iso) return '';
+  const ms = new Date(iso).getTime();
+  if (Number.isNaN(ms)) return '';
+  return toLocalValue(zoneParts(ms, timeZone));
+}
+
+/**
+ * The instant for a `YYYY-MM-DDTHH:mm` wall clock read in `timeZone`, the inverse of
+ * `isoToZonedValue`. Null when the value does not parse. In a DST gap the wall clock
+ * does not exist and resolves to the instant just after the gap.
+ */
+export function zonedValueToDate(value: string, timeZone: string): Date | null {
+  const p = parseLocalValue(value);
+  if (!p) return null;
+  const asUtc = Date.UTC(p.year, p.month, p.day, p.hours, p.minutes);
+  const offsetAt = (ms: number) => {
+    const z = zoneParts(ms, timeZone);
+    return Date.UTC(z.year, z.month, z.day, z.hours, z.minutes) - ms;
+  };
+  let ms = asUtc - offsetAt(asUtc);
+  const corrected = asUtc - offsetAt(ms);
+  if (corrected !== ms) ms = corrected;
+  return new Date(ms);
 }
 
 /** Full spoken date for a day button, e.g. "17 listopada 2026". */

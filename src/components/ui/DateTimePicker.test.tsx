@@ -29,11 +29,11 @@ const trigger = () => screen.getByRole('button', { name: 'Rozpoczęcie' });
 
 test('shows the value in the app language, not the browser format', async () => {
   const { unmount } = render(<Harness initial="2026-11-17T20:54" />);
-  expect(trigger()).toHaveTextContent(/17 lis 2026.*20:54/);
+  expect(trigger()).toHaveTextContent(/17\.11\.2026.*20:54/);
   unmount();
   await i18n.changeLanguage('en');
   render(<Harness initial="2026-11-17T08:05" />);
-  expect(trigger()).toHaveTextContent(/17 Nov 2026.*08:05/);
+  expect(trigger()).toHaveTextContent(/17\/11\/2026.*08:05/);
 });
 
 test('shows a placeholder when empty', () => {
@@ -55,7 +55,7 @@ test('picking a day, hour and minute confirms a datetime-local string', () => {
 
   expect(onChange).toHaveBeenCalledWith('2026-11-03T07:05');
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-  expect(trigger()).toHaveTextContent(/3 lis 2026.*07:05/);
+  expect(trigger()).toHaveTextContent(/03\.11\.2026.*07:05/);
 });
 
 test('cancel keeps the old value', () => {
@@ -65,7 +65,7 @@ test('cancel keeps the old value', () => {
   fireEvent.click(screen.getByRole('button', { name: '3 listopada 2026' }));
   fireEvent.click(screen.getByRole('button', { name: 'Anuluj' }));
   expect(onChange).not.toHaveBeenCalled();
-  expect(trigger()).toHaveTextContent(/17 lis 2026/);
+  expect(trigger()).toHaveTextContent(/17\.11\.2026/);
 });
 
 test('month navigation crosses the year and clamps the day', () => {

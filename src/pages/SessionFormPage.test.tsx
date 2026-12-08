@@ -5,6 +5,7 @@ import { http, HttpResponse } from 'msw';
 import { test, expect, beforeEach, afterEach, vi } from 'vitest';
 import { SessionFormPage } from './SessionFormPage';
 import { renderAppRoutes, renderWithProviders, resetStores } from '../../test/utils';
+import { isoToZonedValue } from '../lib/dateTime';
 import { server } from '../../test/server';
 import { fixtures } from '../../test/fixtures';
 import { setVoiceTranscriptPrefill } from '../lib/voicePrefill';
@@ -32,9 +33,9 @@ async function pickFirstGame(user: ReturnType<typeof userEvent.setup>) {
   await user.click(options[0]);
 }
 
+// The form works in the profile timezone, which the fixtures set to Europe/Warsaw.
 function localInput(date: Date) {
-  const pad = (n: number) => n.toString().padStart(2, '0');
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  return isoToZonedValue(date.toISOString(), 'Europe/Warsaw');
 }
 
 // Drives the DateTimePicker the way a user would: open it, page to the month,
@@ -862,4 +863,102 @@ test('opening the overlapping session from the notice loads it fresh without a w
   expect(document.getElementById('session-start')).not.toHaveAttribute('data-value', typedStart);
   expect(screen.queryByText('Sesja zmieniona')).not.toBeInTheDocument();
   expect(screen.queryByText('Nakładające się sesje')).not.toBeInTheDocument();
+});
+
+function profileIn(timezone: string) {
+  server.use(http.get('/api/v1/profile/me', () => HttpResponse.json({ ...fixtures.profileMe, timezone })));
+}
+
+function editRoutes() {
+  return (
+    <>
+      <Route path="/sessions/:id/edit" element={<SessionFormPage />} />
+      <Route path="/library/:gameId" element={<div>Strona gry</div>} />
+    </>
+  );
+}
+
+test('edit shows the session times on the profile wall clock', async () => {
+  // 20:00 UTC in June is 22:00 in Warsaw (CEST) and 16:00 in New York (EDT).
+  renderAppRoutes(editRoutes(), { route: '/sessions/1/edit' });
+  await screen.findByRole('button', { name: /Zapisz zmiany/i });
+  expect(document.getElementById('session-start')).toHaveTextContent('10.06.2026, 20:00');
+  expect(document.getElementById('session-end')).toHaveTextContent('10.06.2026, 22:00');
+});
+
+test('edit follows a profile timezone that is not the browser zone', async () => {
+  profileIn('America/New_York');
+  renderAppRoutes(editRoutes(), { route: '/sessions/1/edit' });
+  await screen.findByRole('button', { name: /Zapisz zmiany/i });
+  expect(document.getElementById('session-start')).toHaveTextContent('10.06.2026, 14:00');
+  expect(document.getElementById('session-end')).toHaveTextContent('10.06.2026, 16:00');
+});
+
+test('saving an edit converts the profile wall clock back to UTC and opens the game page', async () => {
+  let body: Record<string, unknown> | null = null;
+  server.use(http.patch('/api/v1/sessions/1', async ({ request }) => {
+    body = await request.json() as Record<string, unknown>;
+    return HttpResponse.json(fixtures.session);
+  }));
+  profileIn('America/New_York');
+  const user = userEvent.setup();
+  renderAppRoutes(editRoutes(), { route: '/sessions/1/edit' });
+  const saveBtn = await screen.findByRole('button', { name: /Zapisz zmiany/i });
+  // 17:30 in New York (EDT, UTC-4) is 21:30 UTC.
+  setTime('session-end', '2026-06-10T17:30');
+  await user.click(saveBtn);
+  await waitFor(() => expect(body).not.toBeNull());
+  expect(body).toEqual({ end_time: '2026-06-10T21:30:00.000Z' });
+  expect(await screen.findByText('Strona gry')).toBeInTheDocument();
+});
+
+test('saving without touching the end time sends the stored UTC instant', async () => {
+  let body: Record<string, unknown> | null = null;
+  server.use(http.patch('/api/v1/sessions/1', async ({ request }) => {
+    body = await request.json() as Record<string, unknown>;
+    return HttpResponse.json(fixtures.session);
+  }));
+  const user = userEvent.setup();
+  renderAppRoutes(editRoutes(), { route: '/sessions/1/edit' });
+  await user.click(await screen.findByRole('button', { name: /Zapisz zmiany/i }));
+  await waitFor(() => expect(body).not.toBeNull());
+  expect(body).toEqual({ end_time: '2026-06-10T20:00:00.000Z' });
+});
+
+test('create posts the profile wall clock as UTC', async () => {
+  let body: { start_time?: string; end_time?: string } | null = null;
+  server.use(http.post('/api/v1/sessions', async ({ request }) => {
+    body = await request.json() as { start_time: string; end_time: string };
+    return HttpResponse.json(fixtures.session, { status: 201 });
+  }));
+  profileIn('America/New_York');
+  const user = userEvent.setup();
+  renderAppRoutes(
+    <>
+      <Route path="/sessions/new" element={<SessionFormPage />} />
+      <Route path="/" element={<div>Dashboard</div>} />
+    </>,
+    { route: '/sessions/new' },
+  );
+  await pickFirstGame(user);
+  // FROZEN is 12:00 UTC, 08:00 in New York.
+  setTime('session-start', '2026-06-15T06:00');
+  setTime('session-end', '2026-06-15T07:00');
+  await user.click(screen.getByRole('button', { name: /Zapisz sesję/i }));
+  await waitFor(() => expect(body).not.toBeNull());
+  expect(body).toEqual({ game_id: 1, start_time: '2026-06-15T10:00:00.000Z', end_time: '2026-06-15T11:00:00.000Z' });
+});
+
+test('the start time is read only on edit and says why', async () => {
+  renderAppRoutes(editRoutes(), { route: '/sessions/1/edit' });
+  await screen.findByRole('button', { name: /Zapisz zmiany/i });
+  expect(document.getElementById('session-start')).toBeDisabled();
+  expect(screen.getByText(/Początku sesji nie można zmienić po jej zapisaniu/)).toBeInTheDocument();
+  expect(document.getElementById('session-start')).toHaveAttribute('aria-describedby', 'session-start-hint');
+});
+
+test('the start time hint is not shown when adding a session', async () => {
+  renderAppRoutes(<Route path="/sessions/new" element={<SessionFormPage />} />, { route: '/sessions/new' });
+  await screen.findByRole('button', { name: /Zapisz sesję/i });
+  expect(screen.queryByText(/Początku sesji nie można zmienić/)).not.toBeInTheDocument();
 });

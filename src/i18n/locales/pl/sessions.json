@@ -12,6 +12,7 @@
     "gameRequired": "Najpierw wybierz grę",
     "start": "Rozpoczęcie",
     "end": "Zakończenie",
+    "startLocked": "Początku sesji nie można zmienić po jej zapisaniu. Godziny są w strefie czasowej z Twojego profilu.",
     "systemNote": "Notatka systemowa",
     "transcriptPreview": "Podgląd transkrypcji",
     "transcriptHint": "Tylko podgląd: nie zapisuje się w sesji."
