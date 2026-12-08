@@ -35,3 +35,16 @@ test('the burger is only rendered when the layout supplies a menu handler', asyn
   expect(button).toHaveAttribute('aria-expanded', 'true');
   expect(button).toHaveAttribute('aria-controls', 'nav-id');
 });
+
+test('the bot badge shows on the dashboard only', async () => {
+  const { unmount } = renderPage(<TopBar />, { route: '/' });
+  expect(await screen.findByText(/^BOT /)).toBeInTheDocument();
+  unmount();
+
+  for (const route of ['/library', '/sessions/new', '/sessions/1/edit', '/settings', '/trash']) {
+    const view = renderPage(<TopBar />, { route });
+    await screen.findByRole('banner');
+    expect(screen.queryByText(/^BOT /)).not.toBeInTheDocument();
+    view.unmount();
+  }
+});

@@ -42,6 +42,9 @@ export function TopBar({
   const { pathname } = useLocation();
   const page = usePageTitle(pathname);
   const title = page?.title;
+  // The bot badge is flavour, so it lives on the dashboard only. Elsewhere it crowded the
+  // title and the navigation, most of all on narrow screens.
+  const showBotStatus = pathname === '/';
   const documentTitle = title ? `${title} | GameTrace` : 'GameTrace';
 
   return (
@@ -66,7 +69,7 @@ export function TopBar({
       </div>
       <div className={styles.right}>
         <ActiveSessionPill />
-        <BotStatusPill />
+        {showBotStatus && <BotStatusPill />}
       </div>
     </header>
   );
