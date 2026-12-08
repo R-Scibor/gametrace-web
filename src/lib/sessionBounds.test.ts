@@ -93,7 +93,8 @@ test('legalCreateRange widens to two hours when one hour formats to the same loc
 
 test('legalCreateRange keeps a one hour gap when the local strings differ', () => {
   const format = (iso: string) => iso.slice(0, 16);
-  const range = legalCreateRange(now, format);
+  // The strings are UTC wall clocks, so read them as UTC whatever the machine zone is.
+  const range = legalCreateRange(now, format, (value) => new Date(`${value}:00Z`));
   expect(range.start).toBe(new Date(now.getTime() - HOUR).toISOString().slice(0, 16));
   expect(range.end).toBe(now.toISOString().slice(0, 16));
 });
