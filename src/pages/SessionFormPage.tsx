@@ -410,7 +410,7 @@ function SessionForm() {
             {isEditing && session?.status === 'COMPLETED' && (
               <Button
                 type="button"
-                variant="secondary"
+                variant="danger"
                 disabled={pending}
                 onClick={() => setDeleteConfirmOpen(true)}
               >

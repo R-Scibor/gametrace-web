@@ -1,6 +1,6 @@
 .label {
-  color: var(--warn);
+  color: var(--error);
 }
 .danger {
-  border: 1px solid var(--warn-border) !important;
+  border: 1px solid var(--error-border) !important;
 }

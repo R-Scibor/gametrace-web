@@ -17,7 +17,7 @@
   border-color: var(--orange);
 }
 .trigger[aria-invalid='true'] {
-  border-color: var(--warn);
+  border-color: var(--error);
 }
 .trigger:disabled {
   opacity: 0.5;

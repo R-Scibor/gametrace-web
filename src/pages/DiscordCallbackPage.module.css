@@ -34,7 +34,7 @@
 .error {
   margin: 0;
   max-width: 420px;
-  color: var(--warn);
+  color: var(--error);
   font-size: 13px;
 }
 .backLink {

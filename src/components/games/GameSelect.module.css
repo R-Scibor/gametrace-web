@@ -152,7 +152,7 @@
 .error {
   margin: 0;
   padding: 8px 12px;
-  color: var(--warn);
+  color: var(--error);
   font-family: var(--body);
   font-size: 13px;
 }

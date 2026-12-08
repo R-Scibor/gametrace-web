@@ -274,7 +274,7 @@
 
 .stepError {
   margin: 0 0 16px;
-  color: var(--warn);
+  color: var(--error);
   font-size: 13px;
 }
 

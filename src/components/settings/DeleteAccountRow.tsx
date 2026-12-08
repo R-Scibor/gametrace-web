@@ -34,7 +34,7 @@ export function DeleteAccountRow({ username, isAdmin }: DeleteAccountRowProps) {
       >
         <Button
           className={styles.danger}
-          variant="secondary"
+          variant="danger"
           disabled={isAdmin}
           onClick={() => setOpen(true)}
         >

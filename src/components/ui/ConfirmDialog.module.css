@@ -20,6 +20,6 @@
   margin-top: 8px;
 }
 .dangerConfirm {
-  background-color: var(--warn) !important;
+  background-color: var(--error) !important;
   color: var(--bg) !important;
 }

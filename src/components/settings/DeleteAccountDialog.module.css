@@ -14,7 +14,7 @@
   line-height: 1.5;
 }
 .inventoryBox {
-  border: 1px solid var(--warn);
+  border: 1px solid var(--error);
   border-radius: 4px;
   padding: 12px;
   display: flex;
@@ -55,7 +55,7 @@
 .error {
   margin: 0;
   font-size: 13px;
-  color: var(--warn);
+  color: var(--error);
 }
 .actions {
   display: flex;
@@ -64,7 +64,7 @@
   margin-top: 8px;
 }
 .danger {
-  background-color: var(--warn) !important;
+  background-color: var(--error) !important;
   color: var(--bg) !important;
 }
 

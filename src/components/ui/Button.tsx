@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 import styles from './Button.module.css';
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary';
+  /** `danger` is the outlined button for destructive actions, in the error red. */
+  variant?: 'primary' | 'secondary' | 'danger';
   loading?: boolean;
 }
 

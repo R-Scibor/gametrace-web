@@ -30,6 +30,6 @@
 }
 .error {
   margin: 0 0 12px;
-  color: var(--warn);
+  color: var(--error);
   font-size: 13px;
 }

@@ -4,12 +4,12 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  background-color: var(--warn-tint);
-  border: 1px solid var(--warn-border);
+  background-color: var(--error-tint);
+  border: 1px solid var(--error-border);
 }
 .bar {
   width: 2px;
-  background-color: var(--warn);
+  background-color: var(--error);
   flex-shrink: 0;
   align-self: stretch;
 }
@@ -23,7 +23,7 @@
   font-weight: 700;
   font-size: var(--fs-xs);
   letter-spacing: var(--ls-caps);
-  color: var(--warn);
+  color: var(--error);
   margin: 0 0 4px 0;
   text-transform: uppercase;
 }

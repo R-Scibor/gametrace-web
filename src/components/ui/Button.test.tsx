@@ -20,3 +20,10 @@ test('Button disables and shows loading state', async () => {
   await userEvent.click(btn);
   expect(onClick).not.toHaveBeenCalled();
 });
+
+test('Button danger variant is a distinct destructive style', () => {
+  render(<Button variant="danger">Usuń</Button>);
+  const btn = screen.getByRole('button', { name: 'Usuń' });
+  expect(btn.className).toMatch(/danger/);
+  expect(btn.className).not.toMatch(/secondary|primary/);
+});

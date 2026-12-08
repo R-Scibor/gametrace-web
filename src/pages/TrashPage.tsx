@@ -136,7 +136,7 @@ export function TrashPage() {
                   <Button
                     onClick={() => setDeleteTarget(session.id)}
                     disabled={restoreMut.isPending || deleteMut.isPending}
-                    variant="secondary"
+                    variant="danger"
                   >
                     {t('actions.hardDelete')}
                   </Button>

@@ -42,7 +42,7 @@
   border-color: var(--orange);
 }
 .input[aria-invalid='true'] {
-  border-color: var(--warn);
+  border-color: var(--error);
 }
 .input:disabled, .textarea:disabled {
   opacity: 0.5;
