@@ -151,7 +151,7 @@ cache.
 | `/library/:gameId`  | Game detail      | Header (cover, name, enrichment status) · total time · paginated sessions · **local cover** (everyone) · **ignore toggle**. No admin controls here — merge and global cover live only in the admin catalog. |
 | `/analytics`        | Analytics        | The powerhouse — see §8. |
 | `/sessions/new`     | Add session      | Game search/resolve, start/end via `DateTimePicker`, notes. **409 conflict** rendered inline with the conflicting session. Prefill via query params (from Voice). |
-| `/sessions/:id/edit`| Edit session     | Edit `end_time` only (`PATCH`); the start stays read-only with a short explanation next to it (whether it should stay locked is still open). **Discard ERROR** → `DELETE` (soft-delete to trash). ONGOING is read-only. System notes displayed read-only when present. Times are wall clocks in the **profile timezone**, converted back to UTC on save. Saving opens the game page, like Cancel. Leaving with unsaved changes (Cancel, back link, sidebar, browser back) asks first through `useBlocker`. The game field loads the game by id, so a session of a game "Do sprawdzenia" (absent from the picker) still shows its name. The overlap notice (409) sits above the buttons. |
+| `/sessions/:id/edit`| Edit session     | Edit `end_time` only (`PATCH`); the start stays read-only with a short explanation next to it (whether it should stay locked is still open). **Discard ERROR** → `DELETE` (soft-delete to trash). ONGOING is read-only. System notes displayed read-only when present. Times are wall clocks in the **profile timezone**, converted back to UTC on save. Saving opens the game page, like Cancel. Leaving with unsaved changes (Cancel, back link, sidebar, browser back) asks first through `useBlocker`. The form's own navigations after a save, a delete or a discard are never held. If such a navigation does not happen (a history step with nowhere to go), the form goes back to holding the next attempt to leave. The game field loads the game by id, so a session of a game "Do sprawdzenia" (absent from the picker) still shows its name. If that fetch fails, it shows the name from the session's own `game`. The overlap notice (409) sits above the buttons. |
 | `/voice`            | Voice            | Browser `MediaRecorder` capture → `POST /voice/transcribe` → resolve game → redirect to `/sessions/new` prefilled. |
 | `/trash`            | Trash            | Trashed sessions, **`purges_at` countdown**, **restore** (re-validates conflict), **hard-delete**. |
 | `/settings`         | Settings         | Profile · timezone · `weekly_report_enabled` + `push_enabled` toggles · bot/health/version · logout. |
@@ -253,7 +253,7 @@ fixed punctuation rule:
 - Mutation feedback via toasts (success/failure).
 - Voice flow explicit state machine: `idle → recording → processing → (prefill | error)`,
   including a `PERMISSION_DENIED` path when the mic is blocked. A missing, busy or unsupported microphone
-  (`VoiceMicrophoneError`) is told apart from a connection error and shows the red "BRAK MIKROFONU" banner, not the
+  or one blocked by the browser's permissions policy (`SecurityError`, also `VoiceMicrophoneError`) is told apart from a connection error and shows the red "BRAK MIKROFONU" banner, not the
   connection one.
 - The welcome wizard closes on `Escape`, like its close button.
 
@@ -271,7 +271,7 @@ fixed punctuation rule:
 - **Session form timezone.** The add and edit forms read and write wall clocks in the profile timezone, the
   same one the lists use, not the browser zone. `isoToZonedValue` and `zonedValueToDate` (`lib/dateTime.ts`) convert
   with `Intl` and are DST safe: a wall clock in the spring gap resolves to the instant just after the gap, and the
-  repeated autumn hour resolves to one of its two instants. Hydration waits for the profile so the zone is never
+  repeated autumn hour resolves to the stored instant when the form is editing a session whose stored end shows that wall clock, otherwise to the earlier of its two instants. On edit, saving without changing the displayed end sends the stored `end_time` unchanged, so its seconds are kept. Hydration waits for the profile so the zone is never
   guessed. When the profile zone is missing or invalid the browser zone is used.
 - **Date formats.** The compact format (`08 gru, 12:44`, `formatDateShort` and `formatTimeShort`) is only for
   list rows: history, the dashboard recent list and the trash rows. Everywhere else dates are numeric with the
