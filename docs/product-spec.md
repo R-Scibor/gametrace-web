@@ -51,7 +51,7 @@ weekly trend, genres, themes, companies, release-years, trash/restore, game igno
 |--------------------|------------------------------------------|-----------|
 | Framework          | React 19 + TypeScript                   | Matches `portfolio-site`/`lifeos`. |
 | Build tool         | Vite                                    | Homelab convention; fast HMR. |
-| Routing            | React Router v7                         | Deep-linkable routes (`/analytics`, `/library/:id`). |
+| Routing            | React Router v7 (data router)           | Deep-linkable routes (`/analytics`, `/library/:id`). `createBrowserRouter` + `RouterProvider` with one splat route, so `useBlocker` can guard unsaved edits. Router transitions are off (`useTransitions={false}`). |
 | Server state       | TanStack Query v5                       | Caching, polling (30s dashboard), invalidation. |
 | Client state       | Zustand (+ `persist`)                   | Auth token + UI prefs only. Ported from mobile. |
 | HTTP               | axios                                   | Single client w/ bearer + 401 interceptor (ported). |
@@ -118,6 +118,9 @@ Persistent **left sidebar** (collapses to icons under ~1100px):
   `prefers-reduced-motion: reduce`.
 - Below 560px the top bar wraps onto two rows so the title, the active session pill and the bot status
   stay readable.
+- Navigating renders the new page's title and a skeleton right away. Lazy page chunks load under an inner
+  `Suspense` in `AppLayout` and router transitions are off, so the previous page never stays on screen while
+  the next chunk loads. The main column scrolls back to the top on every path change.
 
 The sidebar has a single admin entry point. It lands on `/admin`, an internal three-tab
 shell (**Przegląd · Zgłoszenia · Katalog**) — see §7. Admin actions (enrich, IGDB link,
@@ -125,6 +128,7 @@ alias, merge, global cover) live only inside this panel; game detail exposes no 
 controls to anyone, admin or not.
 
 Top bar (sticky): page title on the left; on the right a **bot/health status pill**
+(**dashboard only**, it is flavour and covered content or navigation elsewhere)
 and, whenever a session is `ONGOING`, a **pinned live timer** ("AKTYWNA SESJA · 01:23:45")
 that links to the active game. Both pull from the dashboard poll / health query already in
 cache.
@@ -147,7 +151,7 @@ cache.
 | `/library/:gameId`  | Game detail      | Header (cover, name, enrichment status) · total time · paginated sessions · **local cover** (everyone) · **ignore toggle**. No admin controls here — merge and global cover live only in the admin catalog. |
 | `/analytics`        | Analytics        | The powerhouse — see §8. |
 | `/sessions/new`     | Add session      | Game search/resolve, start/end via `DateTimePicker`, notes. **409 conflict** rendered inline with the conflicting session. Prefill via query params (from Voice). |
-| `/sessions/:id/edit`| Edit session     | Edit `end_time` only (`PATCH`); **discard ERROR** → `DELETE` (soft-delete to trash). ONGOING is read-only. System notes displayed read-only when present. |
+| `/sessions/:id/edit`| Edit session     | Edit `end_time` only (`PATCH`); the start stays read-only with a short explanation next to it (whether it should stay locked is still open). **Discard ERROR** → `DELETE` (soft-delete to trash). ONGOING is read-only. System notes displayed read-only when present. Times are wall clocks in the **profile timezone**, converted back to UTC on save. Saving opens the game page, like Cancel. Leaving with unsaved changes (Cancel, back link, sidebar, browser back) asks first through `useBlocker`. The game field loads the game by id, so a session of a game "Do sprawdzenia" (absent from the picker) still shows its name. The overlap notice (409) sits above the buttons. |
 | `/voice`            | Voice            | Browser `MediaRecorder` capture → `POST /voice/transcribe` → resolve game → redirect to `/sessions/new` prefilled. |
 | `/trash`            | Trash            | Trashed sessions, **`purges_at` countdown**, **restore** (re-validates conflict), **hard-delete**. |
 | `/settings`         | Settings         | Profile · timezone · `weekly_report_enabled` + `push_enabled` toggles · bot/health/version · logout. |
@@ -171,6 +175,9 @@ never blanks the page:
 8. **Studia / Wydawcy** — `GET /stats/companies?role=developer|publisher` top-N, role toggle.
 9. **Dekady premier** — `GET /stats/release-years` decade buckets bar chart.
 
+On narrow screens (900px and below) the activity block stacks under the ranking and the ranking stays visible, it no
+longer collapses to an empty panel.
+
 Pending errors (from `/stats/summary`) surface a "napraw" link to the relevant edit page.
 
 ## 9. Data Layer
@@ -186,6 +193,9 @@ API modules mirror the backend, ported and extended from the mobile `app/api/*`:
 One typed TanStack Query hook per concern. Query keys are structured for targeted
 invalidation — e.g. creating/patching/deleting a session invalidates
 `['dashboard']`, `['sessions']`, the affected `['game', id, 'sessions']`, and `['stats', ...]`.
+
+Session mutations (create, patch, delete, discard, restore) also invalidate `qk.game(gameId)`, so the Total and
+Average tiles on the game page follow a change without a reload.
 
 Shared types live in `src/types/api.ts`, ported from mobile and extended with the
 endpoint shapes mobile never used (heatmap cell, streak, trend bucket, genre/theme/company
@@ -209,6 +219,11 @@ letter-spaced labels, orange accent bars — but refine for desktop:
   inside a wrapper, with an edge fade and a visible scrollbar. Do not clip columns with `overflow: hidden`.
   This still applies at 390px with the sidebar hidden, because the catalog table needs about 520px of width
   and the content area is about 340px.
+- **Color meaning.** Red (`--error`, with `--error-tint` and `--error-border`) is for errors and destructive
+  actions: the error banner (including the missing microphone banner), error toasts, field errors and invalid
+  input borders, the delete and permanent delete buttons (`Button` variant `danger`), delete confirmations and the
+  account deletion dialog. Gold (`--warn`) is for warnings and things that need attention: the overlap notice,
+  sessions that need fixing, pending errors, sample data notices. Orange stays the brand accent.
 - Add a small **chart color ramp** derived from orange/warn for multi-series charts.
 - Desktop affordances: hover/focus states, denser tables, skeleton loaders, a toast system.
 - Reusable primitives: `Button`, `StatTile`, `SectionHeader`, `Cover`, `LiveTimer`,
@@ -237,7 +252,10 @@ fixed punctuation rule:
   never toasts, the page shows it inline.
 - Mutation feedback via toasts (success/failure).
 - Voice flow explicit state machine: `idle → recording → processing → (prefill | error)`,
-  including a `PERMISSION_DENIED` path when the mic is blocked.
+  including a `PERMISSION_DENIED` path when the mic is blocked. A missing, busy or unsupported microphone
+  (`VoiceMicrophoneError`) is told apart from a connection error and shows the red "BRAK MIKROFONU" banner, not the
+  connection one.
+- The welcome wizard closes on `Escape`, like its close button.
 
 ## 12. Time & Timezone
 
@@ -250,6 +268,16 @@ fixed punctuation rule:
   grid, hour and minute columns, arrow keys on the grid and columns. It still reads and
   writes the same `YYYY-MM-DDTHH:mm` wall-clock string (helpers in `lib/dateTime.ts`), and
   an empty end on submit shows "Podaj zakończenie." since there is no native `required`.
+- **Session form timezone.** The add and edit forms read and write wall clocks in the profile timezone, the
+  same one the lists use, not the browser zone. `isoToZonedValue` and `zonedValueToDate` (`lib/dateTime.ts`) convert
+  with `Intl` and are DST safe: a wall clock in the spring gap resolves to the instant just after the gap, and the
+  repeated autumn hour resolves to one of its two instants. Hydration waits for the profile so the zone is never
+  guessed. When the profile zone is missing or invalid the browser zone is used.
+- **Date formats.** The compact format (`08 gru, 12:44`, `formatDateShort` and `formatTimeShort`) is only for
+  list rows: history, the dashboard recent list and the trash rows. Everywhere else dates are numeric with the
+  year in the app locale (`pl-PL` gives `08.12.2026, 12:44`, `en-GB` gives `08/12/2026, 12:44`): the picker label,
+  the overlap notice, the delete dialog, the first played tile (`formatDateFull`). Trend chart axes show day and
+  month (`08.12`) or month and year (`12.2026`), and the tooltip shows the full date and the duration.
 - Durations formatted as `Xh Ym` (or `Ym`); helper shared across pages.
 - Live timer ticks client-side every second from `start_time` (ported `LiveTimer`).
 

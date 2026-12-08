@@ -35,7 +35,7 @@ Unauthenticated users hitting any protected route are redirected to `/welcome`.
 | `/library/:gameId` | Game detail — stats, sessions, cover, merge, ignore |
 | `/analytics` | Analytics panels (`?days=` window, default 7) |
 | `/sessions/new` | Create session (voice prefill via query params) |
-| `/sessions/:id/edit` | Edit / discard / delete session |
+| `/sessions/:id/edit` | Edit the end time (profile timezone), discard / delete session. Warns before leaving with unsaved changes |
 | `/voice` | Voice capture → transcribe → prefill new session |
 | `/trash` | Trashed sessions — restore or hard-delete |
 | `/settings` | Profile, timezone, notification toggles, logout |
