@@ -155,23 +155,61 @@ export function isoToZonedValue(iso: string, timeZone: string): string {
   return toLocalValue(zoneParts(ms, timeZone));
 }
 
+const MINUTE = 60_000;
+const sameWallClock = (a: LocalParts, b: LocalParts) =>
+  a.year === b.year && a.month === b.month && a.day === b.day && a.hours === b.hours && a.minutes === b.minutes;
+
 /**
- * The instant for a `YYYY-MM-DDTHH:mm` wall clock read in `timeZone`, the inverse of
- * `isoToZonedValue`. Null when the value does not parse. In a DST gap the wall clock
- * does not exist and resolves to the instant just after the gap.
+ * The instant for a `YYYY-MM-DDTHH:mm` wall clock read in `timeZone`. Null when the value does
+ * not parse.
+ *
+ * - Normal time: the one instant that shows this wall clock.
+ * - Repeated hour (clocks go back): two instants show it. `preferredIso`, the stored instant
+ *   when editing, wins if it shows the same wall clock. Otherwise the earlier one is used.
+ * - Skipped hour (clocks go forward): no instant shows it. It resolves to the instant the
+ *   clocks jump to, just after the gap, in every zone.
  */
-export function zonedValueToDate(value: string, timeZone: string): Date | null {
+export function zonedValueToDate(
+  value: string,
+  timeZone: string,
+  preferredIso?: string | null,
+): Date | null {
   const p = parseLocalValue(value);
   if (!p) return null;
   const asUtc = Date.UTC(p.year, p.month, p.day, p.hours, p.minutes);
   const offsetAt = (ms: number) => {
     const z = zoneParts(ms, timeZone);
-    return Date.UTC(z.year, z.month, z.day, z.hours, z.minutes) - ms;
+    // zoneParts has no seconds, so compare against the start of the minute.
+    return Date.UTC(z.year, z.month, z.day, z.hours, z.minutes) - Math.floor(ms / MINUTE) * MINUTE;
   };
-  let ms = asUtc - offsetAt(asUtc);
-  const corrected = asUtc - offsetAt(ms);
-  if (corrected !== ms) ms = corrected;
-  return new Date(ms);
+  // Offsets in force within a day on either side, so a transition next to the value is seen.
+  const offsets = new Set<number>();
+  for (let h = -24; h <= 24; h += 6) offsets.add(offsetAt(asUtc + h * 60 * MINUTE));
+  const candidates = [...offsets].map((o) => asUtc - o).sort((a, b) => a - b);
+  const valid = candidates.filter((ms) => sameWallClock(zoneParts(ms, timeZone), p));
+
+  if (valid.length > 0) {
+    if (preferredIso) {
+      const preferred = new Date(preferredIso).getTime();
+      if (!Number.isNaN(preferred)) {
+        // Compare at minute precision: the field has no seconds.
+        const match = valid.find((ms) => Math.floor(preferred / MINUTE) === Math.floor(ms / MINUTE));
+        if (match !== undefined) return new Date(preferred);
+      }
+    }
+    return new Date(valid[0]);
+  }
+
+  // Skipped hour: find where the offset changes between the earliest and latest candidate.
+  let lo = candidates[0];
+  let hi = candidates[candidates.length - 1];
+  const before = offsetAt(lo);
+  while (hi - lo > 1000) {
+    const mid = lo + Math.floor((hi - lo) / 2);
+    if (offsetAt(mid) === before) lo = mid;
+    else hi = mid;
+  }
+  return new Date(Math.ceil(hi / 1000) * 1000);
 }
 
 /** Full spoken date for a day button, e.g. "17 listopada 2026". */

@@ -76,24 +76,63 @@ test('zonedValueToDate is the inverse of isoToZonedValue', () => {
   expect(zonedValueToDate('', 'Europe/Warsaw')).toBeNull();
 });
 
-test('zonedValueToDate round trips every quarter hour across both Warsaw DST changes', () => {
-  // 2026: clocks go forward on 29 Mar and back on 25 Oct. A wall clock inside the skipped
-  // hour does not exist, so only existing wall clocks are required to round trip.
+test('zonedValueToDate round trips every quarter hour across the Warsaw spring change', () => {
+  // 2026: clocks go forward on 29 Mar. A wall clock inside the skipped hour does not exist,
+  // so only existing wall clocks are required to round trip.
   const start = Date.UTC(2026, 2, 28, 0, 0);
   const end = Date.UTC(2026, 2, 30, 0, 0);
   for (let ms = start; ms < end; ms += 15 * 60_000) {
     const iso = new Date(ms).toISOString();
     expect(zonedValueToDate(isoToZonedValue(iso, 'Europe/Warsaw'), 'Europe/Warsaw')?.toISOString()).toBe(iso);
   }
-  // The repeated hour on 25 Oct resolves to one of its two instants, never off by a day.
-  const repeated = zonedValueToDate('2026-10-25T02:30', 'Europe/Warsaw')!;
-  expect(isoToZonedValue(repeated.toISOString(), 'Europe/Warsaw')).toBe('2026-10-25T02:30');
 });
 
-test('zonedValueToDate puts a wall clock in the spring gap just after the gap', () => {
-  // 02:30 on 29 Mar 2026 does not exist in Warsaw, 03:30 CEST is 01:30 UTC.
-  const d = zonedValueToDate('2026-03-29T02:30', 'Europe/Warsaw')!;
-  expect(isoToZonedValue(d.toISOString(), 'Europe/Warsaw')).toBe('2026-03-29T03:30');
+test('the repeated hour in Warsaw on 25 Oct keeps the stored instant, either occurrence', () => {
+  // 00:30Z is 02:30 CEST (first), 01:30Z is 02:30 CET (second).
+  const first = '2026-10-25T00:30:00.000Z';
+  const second = '2026-10-25T01:30:00.000Z';
+  expect(isoToZonedValue(first, 'Europe/Warsaw')).toBe('2026-10-25T02:30');
+  expect(isoToZonedValue(second, 'Europe/Warsaw')).toBe('2026-10-25T02:30');
+  expect(zonedValueToDate('2026-10-25T02:30', 'Europe/Warsaw', first)?.toISOString()).toBe(first);
+  expect(zonedValueToDate('2026-10-25T02:30', 'Europe/Warsaw', second)?.toISOString()).toBe(second);
+  // Without a stored instant the earlier occurrence is used.
+  expect(zonedValueToDate('2026-10-25T02:30', 'Europe/Warsaw')?.toISOString()).toBe(first);
+  // A stored instant that shows another clock does not win.
+  expect(zonedValueToDate('2026-10-25T02:30', 'Europe/Warsaw', '2026-10-25T05:00:00Z')?.toISOString()).toBe(first);
+});
+
+test('every quarter hour of the repeated hour in Warsaw round trips when the stored instant is given', () => {
+  for (let ms = Date.UTC(2026, 9, 24, 22, 0); ms < Date.UTC(2026, 9, 25, 2, 0); ms += 15 * 60_000) {
+    const iso = new Date(ms).toISOString();
+    expect(zonedValueToDate(isoToZonedValue(iso, 'Europe/Warsaw'), 'Europe/Warsaw', iso)?.toISOString()).toBe(iso);
+  }
+});
+
+test('the repeated hour in New York on 1 Nov keeps the stored instant, either occurrence', () => {
+  // 05:30Z is 01:30 EDT (first), 06:30Z is 01:30 EST (second).
+  const first = '2026-11-01T05:30:00.000Z';
+  const second = '2026-11-01T06:30:00.000Z';
+  expect(isoToZonedValue(first, 'America/New_York')).toBe('2026-11-01T01:30');
+  expect(isoToZonedValue(second, 'America/New_York')).toBe('2026-11-01T01:30');
+  expect(zonedValueToDate('2026-11-01T01:30', 'America/New_York', first)?.toISOString()).toBe(first);
+  expect(zonedValueToDate('2026-11-01T01:30', 'America/New_York', second)?.toISOString()).toBe(second);
+  expect(zonedValueToDate('2026-11-01T01:30', 'America/New_York')?.toISOString()).toBe(first);
+});
+
+test('a stored instant with seconds is returned with its seconds', () => {
+  const stored = '2026-10-25T01:30:42.000Z';
+  expect(zonedValueToDate('2026-10-25T02:30', 'Europe/Warsaw', stored)?.toISOString()).toBe(stored);
+});
+
+test('a wall clock in the spring gap resolves just after the gap in Warsaw and in New York', () => {
+  // Warsaw: 02:30 on 29 Mar 2026 does not exist, the clocks jump to 03:00 CEST = 01:00 UTC.
+  const warsaw = zonedValueToDate('2026-03-29T02:30', 'Europe/Warsaw')!;
+  expect(warsaw.toISOString()).toBe('2026-03-29T01:00:00.000Z');
+  expect(isoToZonedValue(warsaw.toISOString(), 'Europe/Warsaw')).toBe('2026-03-29T03:00');
+  // New York: 02:30 on 8 Mar 2026 does not exist, the clocks jump to 03:00 EDT = 07:00 UTC.
+  const ny = zonedValueToDate('2026-03-08T02:30', 'America/New_York')!;
+  expect(ny.toISOString()).toBe('2026-03-08T07:00:00.000Z');
+  expect(isoToZonedValue(ny.toISOString(), 'America/New_York')).toBe('2026-03-08T03:00');
 });
 
 test('resolveTimeZone falls back to the browser zone for a missing or invalid name', () => {

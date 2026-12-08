@@ -1017,3 +1017,45 @@ test('saving a dirty edit leaves without asking to discard', async () => {
   expect(router.state.location.pathname).toBe('/library/1');
   expect(screen.queryByText('PORZUCIĆ ZMIANY?')).not.toBeInTheDocument();
 });
+
+function sessionEndingAt(start: string, end: string) {
+  server.use(http.get('/api/v1/sessions/1', () =>
+    HttpResponse.json({ ...fixtures.session, start_time: start, end_time: end })));
+}
+
+function patchCapture() {
+  const captured: { body: Record<string, unknown> | null } = { body: null };
+  server.use(http.patch('/api/v1/sessions/1', async ({ request }) => {
+    captured.body = await request.json() as Record<string, unknown>;
+    return HttpResponse.json(fixtures.session);
+  }));
+  return captured;
+}
+
+test('saving an untouched edit keeps the stored end with its seconds', async () => {
+  sessionEndingAt('2026-06-10T18:00:00Z', '2026-06-10T20:00:42Z');
+  const captured = patchCapture();
+  const user = userEvent.setup();
+  renderAppRoutes(editRoutes(), { route: '/sessions/1/edit' });
+  await user.click(await screen.findByRole('button', { name: /Zapisz zmiany/i }));
+  await waitFor(() => expect(captured.body).not.toBeNull());
+  expect(captured.body).toEqual({ end_time: '2026-06-10T20:00:42.000Z' });
+});
+
+test.each([
+  // Warsaw 26 Oct 2025: 00:30Z is the first 02:30 (CEST), 01:30Z the second (CET).
+  ['Europe/Warsaw', '2025-10-25T20:00:00Z', '2025-10-26T00:30:00.000Z'],
+  ['Europe/Warsaw', '2025-10-25T20:00:00Z', '2025-10-26T01:30:00.000Z'],
+  // New York 2 Nov 2025: 05:30Z is the first 01:30 (EDT), 06:30Z the second (EST).
+  ['America/New_York', '2025-11-02T02:00:00Z', '2025-11-02T05:30:00.000Z'],
+  ['America/New_York', '2025-11-02T02:00:00Z', '2025-11-02T06:30:00.000Z'],
+])('saving an untouched edit in the repeated DST hour keeps the stored end (%s, start %s, end %s)', async (tz, start, end) => {
+  profileIn(tz);
+  sessionEndingAt(start, end);
+  const captured = patchCapture();
+  const user = userEvent.setup();
+  renderAppRoutes(editRoutes(), { route: '/sessions/1/edit' });
+  await user.click(await screen.findByRole('button', { name: /Zapisz zmiany/i }));
+  await waitFor(() => expect(captured.body).not.toBeNull());
+  expect(captured.body).toEqual({ end_time: end });
+});

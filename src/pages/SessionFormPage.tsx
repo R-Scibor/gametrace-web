@@ -212,7 +212,15 @@ function SessionForm() {
     const startInstant = isEditing && session
       ? new Date(session.start_time)
       : toInstant(startTime);
-    const endInstant = toInstant(endTime);
+    // The field only shows minutes. When editing and the displayed end is the one the form was
+    // filled with, send the stored instant back unchanged, seconds included. Otherwise convert
+    // the wall clock, and if it falls in a repeated DST hour prefer the stored instant when
+    // that instant shows the same clock.
+    const storedEnd = isEditing && session?.end_time ? session.end_time : null;
+    const endUntouched = storedEnd !== null && initialValues !== null && endTime === initialValues.endTime;
+    const endInstant = endUntouched
+      ? new Date(storedEnd)
+      : (zonedValueToDate(endTime, timeZone, storedEnd) ?? new Date(Number.NaN));
     const code = validateManualSessionBounds({
       start: startInstant,
       end: endInstant,
