@@ -7,6 +7,22 @@ export class VoicePermissionError extends Error {
   }
 }
 
+/** No microphone, unsupported browser, or the device is busy/unreadable. Not a network problem. */
+export class VoiceMicrophoneError extends Error {
+  constructor(reason: string) {
+    super(reason);
+    this.name = 'VoiceMicrophoneError';
+  }
+}
+
+const MIC_UNAVAILABLE = new Set([
+  'NotFoundError',
+  'NotReadableError',
+  'NotSupportedError',
+  'OverconstrainedError',
+  'AbortError',
+]);
+
 export function useVoiceRecord() {
   const [isRecording, setIsRecording] = useState(false);
   const recorderRef = useRef<MediaRecorder | null>(null);
@@ -15,7 +31,7 @@ export function useVoiceRecord() {
 
   const start = useCallback(async () => {
     if (!navigator.mediaDevices?.getUserMedia) {
-      throw new Error('UNSUPPORTED');
+      throw new VoiceMicrophoneError('UNSUPPORTED');
     }
 
     let stream: MediaStream;
@@ -24,6 +40,9 @@ export function useVoiceRecord() {
     } catch (err) {
       if (err instanceof DOMException && err.name === 'NotAllowedError') {
         throw new VoicePermissionError();
+      }
+      if (err instanceof DOMException && MIC_UNAVAILABLE.has(err.name)) {
+        throw new VoiceMicrophoneError(err.name);
       }
       throw err;
     }

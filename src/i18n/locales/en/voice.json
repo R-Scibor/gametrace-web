@@ -18,5 +18,9 @@
     "processing": "PROCESSING...",
     "stop": "FINISH AND PROCESS",
     "start": "START RECORDING"
+  },
+  "microphone": {
+    "label": "NO MICROPHONE",
+    "message": "No working microphone was found. Connect a microphone or check your sound settings and try again."
   }
 }

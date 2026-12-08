@@ -3,7 +3,11 @@ import { useTranslation } from 'react-i18next';
 
 import { Button, ErrorBanner } from '../components/ui';
 import { useTranscribeVoice } from '../hooks/useTranscribeVoice';
-import { useVoiceRecord, VoicePermissionError } from '../hooks/useVoiceRecord';
+import {
+  useVoiceRecord,
+  VoiceMicrophoneError,
+  VoicePermissionError,
+} from '../hooks/useVoiceRecord';
 import styles from './VoicePage.module.css';
 
 type VoiceState = 'idle' | 'recording' | 'processing';
@@ -19,6 +23,7 @@ export function VoicePage() {
   const { isRecording, start, stop } = useVoiceRecord();
   const [elapsed, setElapsed] = useState(0);
   const [permissionError, setPermissionError] = useState(false);
+  const [micError, setMicError] = useState(false);
   const [recordError, setRecordError] = useState<string | null>(null);
 
   const transcribeMut = useTranscribeVoice();
@@ -37,6 +42,7 @@ export function VoicePage() {
 
   const handleRecordToggle = async () => {
     setPermissionError(false);
+    setMicError(false);
     setRecordError(null);
 
     if (!isRecording) {
@@ -46,6 +52,8 @@ export function VoicePage() {
       } catch (err) {
         if (err instanceof VoicePermissionError) {
           setPermissionError(true);
+        } else if (err instanceof VoiceMicrophoneError) {
+          setMicError(true);
         } else {
           setRecordError(t('errors.recordFailed'));
         }
@@ -97,6 +105,12 @@ export function VoicePage() {
           <ErrorBanner
             label={t('permission.label')}
             message={t('permission.message')}
+          />
+        )}
+        {micError && (
+          <ErrorBanner
+            label={t('microphone.label')}
+            message={t('microphone.message')}
           />
         )}
         {recordError && <ErrorBanner message={recordError} />}

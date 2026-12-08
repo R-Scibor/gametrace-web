@@ -18,5 +18,9 @@
     "processing": "PRZETWARZANIE...",
     "stop": "ZAKOŃCZ I PRZETWÓRZ",
     "start": "ROZPOCZNIJ NAGRYWANIE"
+  },
+  "microphone": {
+    "label": "BRAK MIKROFONU",
+    "message": "Nie znaleziono działającego mikrofonu. Podłącz mikrofon lub sprawdź ustawienia dźwięku i spróbuj ponownie."
   }
 }
