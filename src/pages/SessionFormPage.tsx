@@ -1,6 +1,6 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
-import type { FormEvent, MouseEvent } from 'react';
-import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import type { FormEvent } from 'react';
+import { useParams, useNavigate, useSearchParams, useBlocker } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useProfile } from '../hooks/useProfile';
 import { useSession } from '../hooks/useSession';
@@ -67,8 +67,6 @@ function SessionForm() {
   const [initialValues, setInitialValues] = useState<InitialValues | null>(null);
   const [dismissedConflict, setDismissedConflict] = useState(false);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
-  const [discardConfirmOpen, setDiscardConfirmOpen] = useState(false);
-  const [discardTarget, setDiscardTarget] = useState<string | -1 | null>(null);
   const [boundCode, setBoundCode] = useState<SessionBoundCode | 'errorNeedsEnd' | 'endRequired' | null>(null);
 
   const { data: session, isLoading } = useSession(sessionId, isEditing);
@@ -164,40 +162,23 @@ function SessionForm() {
     };
   }, [isDirty]);
 
+  // Leaving with unsaved changes (Cancel, the back link, the sidebar, the browser back
+  // button) is held by the router and confirmed in a dialog. Our own navigations after a
+  // save, a delete or a discard set `leaving` first so they are never held.
+  const leaving = useRef(false);
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      isDirty && !leaving.current && currentLocation.pathname !== nextLocation.pathname,
+  );
+  const goTo = (to: string | number) => {
+    leaving.current = true;
+    if (typeof to === 'number') navigate(to);
+    else navigate(to);
+  };
+
   const handleCancel = () => {
-    const target: string | -1 = isEditing && session ? `/library/${session.game_id}` : -1;
-    if (isDirty) {
-      setDiscardTarget(target);
-      setDiscardConfirmOpen(true);
-    } else if (target === -1) {
-      navigate(-1);
-    } else {
-      navigate(target);
-    }
-  };
-
-  const handleBackLinkClick = (e: MouseEvent) => {
-    if (isDirty && session) {
-      e.preventDefault();
-      setDiscardTarget(`/library/${session.game_id}`);
-      setDiscardConfirmOpen(true);
-    }
-  };
-
-  const onConfirmDiscard = () => {
-    const target = discardTarget;
-    setDiscardConfirmOpen(false);
-    setDiscardTarget(null);
-    if (target === -1) {
-      navigate(-1);
-    } else if (target) {
-      navigate(target);
-    }
-  };
-
-  const onCancelDiscard = () => {
-    setDiscardConfirmOpen(false);
-    setDiscardTarget(null);
+    if (isEditing && session) navigate(`/library/${session.game_id}`);
+    else navigate(-1);
   };
 
   if ((isEditing && isLoading) || profileLoading) return <SessionFormSkeleton />;
@@ -248,7 +229,7 @@ function SessionForm() {
         { end_time: endTime ? endInstant.toISOString() : undefined },
         // To the game page, like Cancel, rather than back in history, which could be
         // the empty add form the user came from.
-        { onSuccess: () => navigate(`/library/${session?.game_id ?? ''}`) },
+        { onSuccess: () => goTo(`/library/${session?.game_id ?? ''}`) },
       );
     } else {
       createMut.mutate(
@@ -257,7 +238,7 @@ function SessionForm() {
           start_time: toInstant(startTime).toISOString(),
           end_time: endInstant.toISOString(),
         },
-        { onSuccess: () => navigate('/') },
+        { onSuccess: () => goTo('/') },
       );
     }
   };
@@ -280,7 +261,7 @@ function SessionForm() {
   return (
     <>
       {isEditing && session && (
-        <BackLink to={`/library/${session.game_id}`} onClick={handleBackLinkClick}>
+        <BackLink to={`/library/${session.game_id}`}>
           {t('ongoing.back')}
         </BackLink>
       )}
@@ -382,6 +363,14 @@ function SessionForm() {
             </div>
           )}
 
+          {/* Above the buttons, where the eye is after pressing save */}
+          {conflict && (
+            <ConflictNotice
+              conflict={conflict}
+              kind={classifyConflict(conflict, isEditing ? sessionId : undefined)}
+            />
+          )}
+
           <div className={styles.actions}>
             <Button
               type="submit"
@@ -413,7 +402,7 @@ function SessionForm() {
                 type="button"
                 variant="secondary"
                 disabled={pending}
-                onClick={() => discardMut.mutate(undefined, { onSuccess: () => navigate(-1) })}
+                onClick={() => discardMut.mutate(undefined, { onSuccess: () => goTo(-1) })}
               >
                 {t('actions.discard')}
               </Button>
@@ -431,22 +420,14 @@ function SessionForm() {
           </div>
         </form>
 
-        {/* Below the form so a conflict does not push the fields down */}
-        {conflict && (
-          <ConflictNotice
-            conflict={conflict}
-            kind={classifyConflict(conflict, isEditing ? sessionId : undefined)}
-          />
-        )}
-
         <ConfirmDialog
-          open={discardConfirmOpen}
+          open={blocker.state === 'blocked'}
           title={t('discardConfirm.title')}
           message={t('discardConfirm.message')}
           confirmLabel={t('discardConfirm.confirm')}
           cancelLabel={t('discardConfirm.cancel')}
-          onConfirm={onConfirmDiscard}
-          onCancel={onCancelDiscard}
+          onConfirm={() => blocker.proceed?.()}
+          onCancel={() => blocker.reset?.()}
         />
 
         <ConfirmDialog
@@ -460,7 +441,7 @@ function SessionForm() {
             deleteMut.mutate(sessionId, {
               onSuccess: () => {
                 setDeleteConfirmOpen(false);
-                navigate('/');
+                goTo('/');
               },
             })
           }

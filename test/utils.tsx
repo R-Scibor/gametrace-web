@@ -3,7 +3,6 @@ import { render, renderHook } from '@testing-library/react';
 import {
   createMemoryRouter,
   createRoutesFromElements,
-  MemoryRouter,
   RouterProvider,
 } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -50,6 +49,8 @@ export function seedAuth(isAdmin = true) {
 
 interface RenderOptions {
   route?: string;
+  /** Earlier history entries, so `navigate(-1)` has somewhere to go. */
+  history?: string[];
   authenticated?: boolean;
   queryClient?: QueryClient;
 }
@@ -65,12 +66,14 @@ export function renderWithProviders(
   }
 
   const client = queryClient ?? createTestQueryClient();
+  // A data router, like the app, so `useBlocker` works for any page under test.
+  const router = createMemoryRouter([{ path: '*', element: ui }], { initialEntries: [route] });
 
   return {
     queryClient: client,
     ...render(
       <QueryClientProvider client={client}>
-        <MemoryRouter initialEntries={[route]}>{ui}</MemoryRouter>
+        <RouterProvider router={router} useTransitions={false} />
       </QueryClientProvider>,
     ),
   };
@@ -94,13 +97,14 @@ export function renderHookWithProviders<T>(hook: () => T, queryClient?: QueryCli
 
 export function renderAppRoutes(
   routes: React.ReactNode,
-  { route = '/', authenticated = true }: RenderOptions = {},
+  { route = '/', authenticated = true, history = [] }: RenderOptions = {},
 ) {
   if (authenticated) seedAuth();
   const client = createTestQueryClient();
   // A data router, like the app, so `useBlocker` works in tests.
   const router = createMemoryRouter(createRoutesFromElements(<>{routes}</>), {
-    initialEntries: [route],
+    initialEntries: [...history, route],
+    initialIndex: history.length,
   });
   return {
     queryClient: client,

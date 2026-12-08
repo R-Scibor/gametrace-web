@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Route } from 'react-router-dom';
 import { http, HttpResponse } from 'msw';
@@ -83,10 +83,11 @@ test('SessionFormPage create shows 409 ConflictNotice', async () => {
   expect(screen.getByText('Ten przedział nachodzi na inną sesję.')).toBeInTheDocument();
   expect(screen.queryByText('Session overlaps with an existing session')).not.toBeInTheDocument();
   expect(screen.getByRole('link', { name: /Edytuj/i })).toHaveAttribute('href', '/sessions/42/edit');
-  const form = document.querySelector('form') as HTMLFormElement;
+  // The notice sits above the buttons, right where the eye is after pressing save.
   const notice = screen.getByText('Nakładające się sesje');
-  expect(form.compareDocumentPosition(notice) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  expect(form).not.toContainElement(notice);
+  const saveButton = screen.getByRole('button', { name: /Zapisz sesję/i });
+  expect(notice.compareDocumentPosition(saveButton) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(document.querySelector('form')).toContainElement(notice);
 });
 
 test('SessionFormPage create 409 with ongoing conflicting session links to library', async () => {
@@ -721,7 +722,7 @@ test('SessionFormPage add mode dirty Cancel shows discard dialog and confirming 
       <Route path="/dashboard" element={<div>Dashboard Screen</div>} />
       <Route path="/sessions/new" element={<SessionFormPage />} />
     </>,
-    { route: '/sessions/new' },
+    { route: '/sessions/new', history: ['/dashboard'] },
   );
 
   const cancelBtn = await screen.findByRole('button', { name: /Anuluj/i });
@@ -739,6 +740,7 @@ test('SessionFormPage add mode dirty Cancel shows discard dialog and confirming 
   expect(screen.getByText('PORZUCIĆ ZMIANY?')).toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: /^Porzuć$/i }));
   expect(screen.queryByText('PORZUCIĆ ZMIANY?')).not.toBeInTheDocument();
+  expect(await screen.findByText('Dashboard Screen')).toBeInTheDocument();
 });
 
 test('SessionFormPage discard dialog shows English strings when language is en', async () => {
@@ -852,6 +854,8 @@ test('opening the overlapping session from the notice loads it fresh without a w
   await user.click(screen.getByRole('button', { name: /Zapisz sesję/i }));
 
   await user.click(await screen.findByRole('link', { name: /Edytuj/i }));
+  // The typed values are about to be dropped, so leaving asks first.
+  await user.click(await screen.findByRole('button', { name: /^Porzuć$/i }));
 
   expect(await screen.findByRole('link', { name: 'Wróć do gry' })).toBeInTheDocument();
   await waitFor(() =>
@@ -961,4 +965,55 @@ test('the start time hint is not shown when adding a session', async () => {
   renderAppRoutes(<Route path="/sessions/new" element={<SessionFormPage />} />, { route: '/sessions/new' });
   await screen.findByRole('button', { name: /Zapisz sesję/i });
   expect(screen.queryByText(/Początku sesji nie można zmienić/)).not.toBeInTheDocument();
+});
+
+test('leaving the dirty edit form by any route is held until confirmed', async () => {
+  const user = userEvent.setup();
+  const { router } = renderAppRoutes(
+    <>
+      <Route path="/sessions/:id/edit" element={<SessionFormPage />} />
+      <Route path="/stats" element={<div>Statystyki</div>} />
+    </>,
+    { route: '/sessions/1/edit' },
+  );
+  await screen.findByRole('button', { name: /Zapisz zmiany/i });
+  setTime('session-end', '2026-06-10T23:30');
+
+  // What a sidebar link does: a plain router navigation from outside the form.
+  await act(() => router.navigate('/stats'));
+  expect(screen.getByText('PORZUCIĆ ZMIANY?')).toBeInTheDocument();
+  expect(router.state.location.pathname).toBe('/sessions/1/edit');
+
+  await user.click(screen.getByRole('button', { name: /Edytuj dalej/i }));
+  expect(router.state.location.pathname).toBe('/sessions/1/edit');
+
+  await act(() => router.navigate('/stats'));
+  await user.click(screen.getByRole('button', { name: /^Porzuć$/i }));
+  expect(await screen.findByText('Statystyki')).toBeInTheDocument();
+});
+
+test('leaving a clean edit form is not held', async () => {
+  const { router } = renderAppRoutes(
+    <>
+      <Route path="/sessions/:id/edit" element={<SessionFormPage />} />
+      <Route path="/stats" element={<div>Statystyki</div>} />
+    </>,
+    { route: '/sessions/1/edit' },
+  );
+  await screen.findByRole('button', { name: /Zapisz zmiany/i });
+  await act(() => router.navigate('/stats'));
+  expect(await screen.findByText('Statystyki')).toBeInTheDocument();
+  expect(screen.queryByText('PORZUCIĆ ZMIANY?')).not.toBeInTheDocument();
+});
+
+test('saving a dirty edit leaves without asking to discard', async () => {
+  server.use(http.patch('/api/v1/sessions/1', () => HttpResponse.json(fixtures.session)));
+  const user = userEvent.setup();
+  const { router } = renderAppRoutes(editRoutes(), { route: '/sessions/1/edit' });
+  const saveBtn = await screen.findByRole('button', { name: /Zapisz zmiany/i });
+  setTime('session-end', '2026-06-10T23:30');
+  await user.click(saveBtn);
+  expect(await screen.findByText('Strona gry')).toBeInTheDocument();
+  expect(router.state.location.pathname).toBe('/library/1');
+  expect(screen.queryByText('PORZUCIĆ ZMIANY?')).not.toBeInTheDocument();
 });
