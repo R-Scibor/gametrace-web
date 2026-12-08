@@ -284,6 +284,7 @@ function SessionForm() {
               disabled={isEditing || pending}
               aria-label={t('fields.game')}
               initialQuery={gameName || undefined}
+              fallbackName={isEditing ? session?.game.primary_name : null}
             />
             {noGame && (
               <p id="session-game-hint" className={styles.fieldHint}>

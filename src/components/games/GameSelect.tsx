@@ -13,6 +13,8 @@ interface GameSelectProps {
   'aria-label'?: string;
   /** Seeds the search box on mount. Used by the voice resolve-miss handoff. */
   initialQuery?: string;
+  /** Name of the selected game from the caller (e.g. session.game), shown when the fetch by id fails. */
+  fallbackName?: string | null;
 }
 
 export function GameSelect({
@@ -22,6 +24,7 @@ export function GameSelect({
   disabled,
   'aria-label': ariaLabel,
   initialQuery,
+  fallbackName,
 }: GameSelectProps) {
   const { t } = useTranslation('library');
   const ladder = useGameLadder(onChange);
@@ -214,7 +217,7 @@ export function GameSelect({
       : (ladder.selectedMeta?.id === value ? ladder.selectedMeta.primary_name : null) ??
         ladder.pickerGames.find((g) => g.id === value)?.primary_name ??
         fetchedGame.data?.primary_name ??
-        null;
+        (fetchedGame.isError && fallbackName ? fallbackName : null);
 
   if (selectedName && !editing) {
     return (

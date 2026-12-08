@@ -614,3 +614,23 @@ test('shows the name of a preset game that the picker does not list', async () =
     expect(screen.getByRole('button', { name: 'Gra' })).toHaveTextContent('Nieznana Gra'),
   );
 });
+
+test('falls back to the name from the caller when the fetch by id fails', async () => {
+  server.use(http.get('/api/v1/games/3', () => HttpResponse.json({ detail: 'boom' }, { status: 500 })));
+  const client = createTestQueryClient();
+  render(
+    <QueryClientProvider client={client}>
+      <GameSelect
+        id="session-game"
+        value={3}
+        onChange={vi.fn()}
+        disabled
+        aria-label="Gra"
+        fallbackName="Gra Z Sesji"
+      />
+    </QueryClientProvider>,
+  );
+  await waitFor(() =>
+    expect(screen.getByRole('button', { name: 'Gra' })).toHaveTextContent('Gra Z Sesji'),
+  );
+});
