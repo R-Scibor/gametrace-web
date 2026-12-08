@@ -448,3 +448,20 @@ test('removing own cover without a default says "removed", not "restored"', asyn
   expect(await screen.findByText('Usunięto okładkę.')).toBeInTheDocument();
   expect(screen.queryByText('Przywrócono oryginalną okładkę.')).not.toBeInTheDocument();
 });
+
+test.each([
+  // 22:30Z on 10 June is already 11 June in Warsaw (UTC+2) and still 10 June in New York (UTC-4).
+  ['Europe/Warsaw', '11.06.2026'],
+  ['America/New_York', '10.06.2026'],
+])('the first played tile uses the profile timezone (%s)', async (timezone, expected) => {
+  server.use(
+    http.get('/api/v1/profile/me', () => HttpResponse.json({ ...fixtures.profileMe, timezone })),
+    http.get('/api/v1/games/:id/stats', ({ params }) =>
+      HttpResponse.json({ ...fixtures.gameStats, game_id: Number(params.id), first_played: '2026-06-10T22:30:00Z' }),
+    ),
+  );
+  renderGameDetail();
+
+  const label = await screen.findByText('PIERWSZY RAZ');
+  await waitFor(() => expect(label.parentElement).toHaveTextContent(expected));
+});

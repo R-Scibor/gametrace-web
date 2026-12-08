@@ -5,7 +5,8 @@ import axios from 'axios';
 import { useGame, useUpdateGamePreference } from '../hooks/useGames';
 import { useGameSessions } from '../hooks/useGameSessions';
 import { useGameStats } from '../hooks/useGameStats';
-import { formatDuration, formatDateFull, formatRecency, EMPTY_VALUE } from '../lib/format';
+import { formatDuration, formatRecency, EMPTY_VALUE } from '../lib/format';
+import { useFormat } from '../hooks/useFormat';
 import { Cover } from '../components/Cover';
 import { GameActionsMenu } from '../components/games/GameActionsMenu';
 import { CoverDialog } from '../components/games/CoverDialog';
@@ -40,6 +41,7 @@ function GameDetailSkeleton() {
 
 export function GameDetailPage() {
   const { t } = useTranslation('gameDetail');
+  const { formatDateFull } = useFormat();
   const { gameId } = useParams();
   const id = Number(gameId);
   const location = useLocation();
