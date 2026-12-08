@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { Suspense, useEffect, useId, useRef, useState } from 'react';
 import type React from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -7,8 +7,18 @@ import { useLanguageSync } from '../../hooks/useLanguageSync';
 import { Sidebar } from './Sidebar';
 import { TopBar } from './TopBar';
 import { ToastViewport } from '../ui/Toast';
+import { Skeleton } from '../ui';
 import { BotVisibilityReminder } from '../auth/BotVisibilityReminder';
 import styles from './AppLayout.module.css';
+
+function PageSkeleton() {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }} aria-busy="true">
+      <Skeleton height={32} width="40%" />
+      <Skeleton height={200} />
+    </div>
+  );
+}
 
 // Matches the narrow-screen breakpoint used by the other layouts (768px).
 const DESKTOP_QUERY = '(min-width: 769px)';
@@ -18,6 +28,7 @@ export function AppLayout() {
   const { pathname } = useLocation();
   const navId = useId();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const mainRef = useRef<HTMLDivElement>(null);
   const wasOpenRef = useRef(false);
   // The drawer is open for the path it was opened on, so any route change closes it.
   const [openedAt, setOpenedAt] = useState<string | null>(null);
@@ -26,6 +37,13 @@ export function AppLayout() {
   useLanguageSync();
 
   const closeNav = () => setOpenedAt(null);
+
+  // Pages scroll inside `.main`, not the window, so React Router's scroll handling
+  // never resets it: a scrolled Dashboard -> Library opened Library mid-page.
+  useEffect(() => {
+    const main = mainRef.current;
+    if (main && typeof main.scrollTo === 'function') main.scrollTo({ top: 0, left: 0 });
+  }, [pathname]);
 
   // Esc closes the drawer, unless a dialog (for example the logout confirm) is
   // open on top of it: that dialog handles Esc itself.
@@ -88,6 +106,7 @@ export function AppLayout() {
       <Sidebar id={navId} open={navOpen} onClose={closeNav} />
       {navOpen && <div className={styles.backdrop} onClick={closeNav} aria-hidden />}
       <div
+        ref={mainRef}
         className={navOpen ? `${styles.main} ${styles.mainLocked}` : styles.main}
         inert={navOpen}
       >
@@ -101,7 +120,12 @@ export function AppLayout() {
           {/* Shared full-bleed top wash — every authenticated page. */}
           <div className={styles.ambient} aria-hidden />
           <div className={styles.contentBody}>
-            <Outlet />
+            {/* Boundary inside the layout: a lazy page (Voice, Analytics, Game detail) shows
+                this skeleton in the content area while its chunk loads. The app-level boundary
+                sits above <Routes>, where React keeps the previous page on screen instead. */}
+            <Suspense fallback={<PageSkeleton />}>
+              <Outlet />
+            </Suspense>
           </div>
         </main>
       </div>
