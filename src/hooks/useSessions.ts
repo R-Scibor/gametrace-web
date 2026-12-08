@@ -23,8 +23,13 @@ function invalidateAfterSessionChange(queryClient: ReturnType<typeof useQueryCli
   // the library or shift its playtime totals. Without this, a game created via the
   // picker ladder stays invisible for the picker query's 60s staleTime.
   queryClient.invalidateQueries({ queryKey: qk.gamesPrefix });
+  // Game detail header + Total/Average tiles: qk.game(id) and qk.gameStats(id) both
+  // start with ['game', id], which gamesPrefix (['games']) does not match.
   if (gameId != null) {
+    queryClient.invalidateQueries({ queryKey: qk.game(gameId) });
     queryClient.invalidateQueries({ queryKey: qk.gameSessions(gameId) });
+  } else {
+    queryClient.invalidateQueries({ queryKey: qk.gamePrefix });
   }
 }
 

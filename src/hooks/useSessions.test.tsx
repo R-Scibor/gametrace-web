@@ -224,3 +224,18 @@ test('usePatchSession does not toast a mapped duration 422', async () => {
   await waitFor(() => expect(result.current.isError).toBe(true));
   expect(useToastStore.getState().toasts).toHaveLength(0);
 });
+
+test('usePatchSession invalidates the game detail and its stats tiles', async () => {
+  const queryClient = createTestQueryClient();
+  const invalidateSpy = vi.spyOn(queryClient, 'invalidateQueries');
+
+  const { result } = renderHookWithProviders(() => usePatchSession(7, 3), queryClient);
+  await act(async () => {
+    result.current.mutate({ end_time: '2026-06-15T12:00:00.000Z' });
+  });
+
+  await waitFor(() => expect(result.current.isSuccess).toBe(true));
+  // ['game', 3] is a prefix of qk.gameStats(3) = ['game', 3, 'stats'].
+  expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: qk.game(3) });
+  expect(qk.gameStats(3).slice(0, 2)).toEqual([...qk.game(3)]);
+});

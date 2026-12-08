@@ -7,6 +7,7 @@ export const qk = {
   trash: ['trash'] as const,
   games: (filter?: object) => ['games', filter ?? {}] as const,
   gamesPrefix: ['games'] as const,
+  gamePrefix: ['game'] as const,
   game: (id: number) => ['game', id] as const,
   mergeCandidates: (sourceId: number, q: string, locale: string) =>
     ['games', 'mergeCandidates', sourceId, q, locale] as const,
