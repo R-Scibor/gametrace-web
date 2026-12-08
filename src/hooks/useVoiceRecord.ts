@@ -21,6 +21,8 @@ const MIC_UNAVAILABLE = new Set([
   'NotSupportedError',
   'OverconstrainedError',
   'AbortError',
+  // Blocked by permissions policy or an insecure context.
+  'SecurityError',
 ]);
 
 export function useVoiceRecord() {
