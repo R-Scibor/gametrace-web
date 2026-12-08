@@ -13,10 +13,20 @@ const locale = () => intlLocale(i18n.language);
 
 export const EMPTY_VALUE = '-';
 
+/**
+ * Whole minutes of a duration, rounded to the NEAREST minute (30 s and above rounds up), so
+ * a session from 13:54 to 14:27 (33 min) is not shown as 32m. Shared by every duration
+ * formatter so the ranking rows and the totals round the same way.
+ */
+function nearestMinutes(seconds: number): number {
+  return Math.round(seconds / 60);
+}
+
 export function formatDuration(seconds: number | null | undefined): string {
   if (!seconds) return EMPTY_VALUE;
-  const h = Math.floor(seconds / 3600);
-  const m = Math.floor((seconds % 3600) / 60);
+  const total = nearestMinutes(seconds);
+  const h = Math.floor(total / 60);
+  const m = total % 60;
   if (h > 0) return `${h}h ${m}m`;
   return `${m}m`;
 }
@@ -29,9 +39,9 @@ export interface DurationPart {
 /** Hours and minutes as separate parts, so big figures can render the units smaller. */
 export function durationParts(seconds: number | null | undefined): DurationPart[] | null {
   if (seconds == null || Number.isNaN(seconds)) return null;
-  const s = Math.max(0, Math.floor(seconds));
-  const h = Math.floor(s / 3600);
-  const m = Math.floor((s % 3600) / 60);
+  const total = nearestMinutes(Math.max(0, seconds));
+  const h = Math.floor(total / 60);
+  const m = total % 60;
   return h > 0
     ? [
         { value: h, unit: 'h' },

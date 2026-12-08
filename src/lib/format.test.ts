@@ -111,7 +111,7 @@ test('durationParts splits hours and minutes', () => {
     { value: 1, unit: 'h' },
     { value: 30, unit: 'm' },
   ]);
-  expect(durationParts(59)).toEqual([{ value: 0, unit: 'm' }]);
+  expect(durationParts(59)).toEqual([{ value: 1, unit: 'm' }]);
   expect(durationParts(null)).toBeNull();
 });
 
@@ -150,4 +150,20 @@ test('trend bucket labels are numeric and locale ordered, never the raw API date
   expect(formatBucketAxis('2026-12-01', 'month')).toBe('12/2026');
   await i18n.changeLanguage('pl');
   expect(formatBucketAxis('garbage', 'day')).toBe('garbage');
+});
+
+test('durations round to the nearest minute, half a minute rounds up', () => {
+  // 13:54 to 14:27 is 33 min, even when the stored seconds are 32 min 40 s.
+  expect(formatDuration(32 * 60 + 40)).toBe('33m');
+  expect(formatDuration(32 * 60 + 29)).toBe('32m');
+  expect(formatDuration(30)).toBe('1m');
+  expect(formatDuration(29)).toBe('0m');
+  expect(formatDurationOrZero(30)).toBe('1m');
+  expect(durationParts(30)).toEqual([{ value: 1, unit: 'm' }]);
+});
+
+test('rounding carries into the hour', () => {
+  expect(formatDuration(3600 - 20)).toBe('1h 0m');
+  expect(formatDuration(2 * 3600 - 31)).toBe('1h 59m');
+  expect(formatDurationOrZero(3600 - 1)).toBe('1h 0m');
 });
