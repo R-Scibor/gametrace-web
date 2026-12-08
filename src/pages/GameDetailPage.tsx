@@ -5,7 +5,7 @@ import axios from 'axios';
 import { useGame, useUpdateGamePreference } from '../hooks/useGames';
 import { useGameSessions } from '../hooks/useGameSessions';
 import { useGameStats } from '../hooks/useGameStats';
-import { formatDuration, formatDateShort, formatRecency, EMPTY_VALUE } from '../lib/format';
+import { formatDuration, formatDateFull, formatRecency, EMPTY_VALUE } from '../lib/format';
 import { Cover } from '../components/Cover';
 import { GameActionsMenu } from '../components/games/GameActionsMenu';
 import { CoverDialog } from '../components/games/CoverDialog';
@@ -105,7 +105,7 @@ export function GameDetailPage() {
     { label: t('metrics.avg'), value: sessionCount ? formatDuration(avgSeconds) : EMPTY_VALUE },
     {
       label: t('metrics.firstPlayed'),
-      value: stats?.first_played ? formatDateShort(stats.first_played) : EMPTY_VALUE,
+      value: stats?.first_played ? formatDateFull(stats.first_played) : EMPTY_VALUE,
     },
     // Last played is not repeated here: the hero eyebrow already shows it.
   ];

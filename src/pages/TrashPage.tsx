@@ -32,7 +32,8 @@ function sessionSummary(session: TrashSession, formatDuration: (s: number | null
 
 export function TrashPage() {
   const { t } = useTranslation('trash');
-  const { formatDate, formatDaysUntil, formatDuration, formatSessionWindow } = useFormat();
+  const { formatDateTimeShort, formatDaysUntil, formatDuration, formatSessionWindow, formatSessionWindowFull } =
+    useFormat();
   const { data: trash, isLoading, isError, refetch } = useTrash();
   const [restoreConflict, setRestoreConflict] = useState<ConflictResponse | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<number | null>(null);
@@ -121,7 +122,7 @@ export function TrashPage() {
                   )}
                 </div>
                 <span className={styles.metaCell}>
-                  {session.deleted_at ? formatDate(session.deleted_at) : EMPTY_VALUE}
+                  {session.deleted_at ? formatDateTimeShort(session.deleted_at) : EMPTY_VALUE}
                 </span>
                 <span className={styles.metaCell}>{formatDaysUntil(session.purges_at)}</span>
                 <div className={styles.actions}>
@@ -161,7 +162,7 @@ export function TrashPage() {
                 <div>
                   <dt>{t('confirm.window')}</dt>
                   <dd>
-                    {formatSessionWindow(deleteSession.start_time, deleteSession.end_time)}
+                    {formatSessionWindowFull(deleteSession.start_time, deleteSession.end_time)}
                   </dd>
                 </div>
                 <div>

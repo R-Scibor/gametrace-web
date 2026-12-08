@@ -1,9 +1,10 @@
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import { useTranslation } from 'react-i18next';
-import { formatHourTick } from '../../lib/format';
+import { formatDuration, formatHourTick } from '../../lib/format';
 
 interface TrendChartProps {
-  data: { label: string; value: number }[];
+  /** `label` is the compact axis text, `fullLabel` the complete date shown in the tooltip. */
+  data: { label: string; fullLabel?: string; value: number; seconds?: number }[];
 }
 
 export function TrendChart({ data }: TrendChartProps) {
@@ -30,7 +31,13 @@ export function TrendChart({ data }: TrendChartProps) {
           <Tooltip 
             contentStyle={{ backgroundColor: 'var(--bg2)', border: '1px solid var(--border)' }}
             itemStyle={{ color: 'var(--orange)' }}
-            formatter={(value) => [`${value ?? 0} h`, t('analytics:panels.timeSeries')]}
+            labelFormatter={(label, items) => items?.[0]?.payload?.fullLabel ?? label}
+            formatter={(value, _name, item) => [
+              typeof item?.payload?.seconds === 'number'
+                ? formatDuration(item.payload.seconds)
+                : `${value ?? 0} h`,
+              t('analytics:panels.timeSeries'),
+            ]}
           />
           <Area type="monotone" dataKey="value" stroke="var(--orange)" fillOpacity={1} fill="url(#colorOrange)" />
         </AreaChart>

@@ -83,7 +83,9 @@ test('TrendPanel renders sampleData without fetching', async () => {
     // The last bucket's x-axis tick label is derived straight from SAMPLE_TREND and
     // could not appear while the panel is still showing its loading Skeleton.
     const lastBucket = SAMPLE_TREND.buckets[SAMPLE_TREND.buckets.length - 1];
-    const expectedLabel = lastBucket.bucket_start.slice(5, 10);
+    // Day and month in the app language's numeric order, never the raw API "12-06".
+    const [, month, day] = lastBucket.bucket_start.slice(0, 10).split('-');
+    const expectedLabel = `${day}.${month}`;
     await waitFor(() => {
       expect(screen.getByText(expectedLabel)).toBeInTheDocument();
     });

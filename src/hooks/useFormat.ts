@@ -16,6 +16,8 @@ export function useFormat() {
       formatDate: (iso: string) => format.formatDate(iso, { timeZone }),
       formatTimeShort: (iso: string) => format.formatTimeShort(iso, { timeZone }),
       formatDateShort: (iso: string) => format.formatDateShort(iso, { timeZone }),
+      formatDateFull: (iso: string) => format.formatDateFull(iso, { timeZone }),
+      formatDateTimeShort: (iso: string) => format.formatDateTimeShort(iso, { timeZone }),
       formatHeaderDate: () => format.formatHeaderDate({ timeZone }),
       formatDuration: format.formatDuration,
       formatDurationOrZero: format.formatDurationOrZero,
@@ -24,6 +26,8 @@ export function useFormat() {
       formatRecency: format.formatRecency,
       formatSessionWindow: (startIso: string, endIso: string | null) =>
         format.formatSessionWindow(startIso, endIso, { timeZone }),
+      formatSessionWindowFull: (startIso: string, endIso: string | null) =>
+        format.formatSessionWindowFull(startIso, endIso, { timeZone }),
     }),
     [timeZone],
   );

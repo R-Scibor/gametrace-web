@@ -107,6 +107,13 @@ test('GameDetailPage shows the last played date only once, in the hero', async (
   expect(screen.queryByText('OSTATNIO')).not.toBeInTheDocument();
 });
 
+test('GameDetailPage shows the first played date in full with the year', async () => {
+  renderGameDetail();
+
+  const label = await screen.findByText('PIERWSZY RAZ');
+  expect(label.parentElement).toHaveTextContent('10.06.2026');
+});
+
 test('menu opens/closes with Esc and returns focus', async () => {
   const user = userEvent.setup();
   renderGameDetail();

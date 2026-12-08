@@ -110,3 +110,16 @@ test('TrashPage shows error banner with retry on query failure', async () => {
   expect(screen.getByRole('button', { name: /spróbuj ponownie/i })).toBeInTheDocument();
   expect(screen.queryByText('Kosz jest pusty.')).not.toBeInTheDocument();
 });
+test('TrashPage uses the compact format in the list and the full one in the delete dialog', async () => {
+  const user = userEvent.setup();
+  renderPage(<TrashPage />, { route: '/trash' });
+
+  await screen.findByText('Wiedźmin 3');
+  // Deleted at 14 Jun 2026 14:00 Warsaw, the session ran 10 Jun 20:00 to 22:00.
+  expect(screen.getByText('14 cze, 14:00')).toBeInTheDocument();
+  expect(screen.getByText('10 cze, 20:00 - 22:00')).toBeInTheDocument();
+
+  await user.click(screen.getAllByRole('button', { name: /Usuń trwale/i })[0]);
+  const dialog = await screen.findByRole('alertdialog');
+  expect(within(dialog).getByText('10.06.2026, 20:00 - 10.06.2026, 22:00')).toBeInTheDocument();
+});

@@ -11,6 +11,11 @@ import {
   formatDateShort,
   formatDaysUntil,
   formatRecency,
+  formatDateFull,
+  formatDateTimeShort,
+  formatSessionWindowFull,
+  formatBucketAxis,
+  formatBucketFull,
 } from './format';
 import i18n from '../i18n';
 
@@ -108,4 +113,41 @@ test('durationParts splits hours and minutes', () => {
   ]);
   expect(durationParts(59)).toEqual([{ value: 0, unit: 'm' }]);
   expect(durationParts(null)).toBeNull();
+});
+
+test('full dates are numeric with the year, short dates are compact', async () => {
+  const iso = '2026-12-08T11:44:00Z';
+  expect(formatDateFull(iso, { timeZone: 'Europe/Warsaw' })).toBe('08.12.2026');
+  expect(formatDate(iso, { timeZone: 'Europe/Warsaw' })).toBe('08.12.2026, 12:44');
+  expect(formatDateTimeShort(iso, { timeZone: 'Europe/Warsaw' })).toBe('08 gru, 12:44');
+  await i18n.changeLanguage('en');
+  expect(formatDateFull(iso, { timeZone: 'Europe/Warsaw' })).toBe('08/12/2026');
+  expect(formatDate(iso, { timeZone: 'Europe/Warsaw' })).toBe('08/12/2026, 12:44');
+  await i18n.changeLanguage('pl');
+});
+
+test('formatDateFull follows the given timezone across midnight', () => {
+  const iso = '2026-12-08T23:30:00Z';
+  expect(formatDateFull(iso, { timeZone: 'Europe/Warsaw' })).toBe('09.12.2026');
+  expect(formatDateFull(iso, { timeZone: 'Europe/London' })).toBe('08.12.2026');
+});
+
+test('formatSessionWindowFull shows both ends in full', () => {
+  expect(formatSessionWindowFull('2026-12-08T11:44:00Z', '2026-12-08T12:50:00Z', { timeZone: 'Europe/Warsaw' }))
+    .toBe('08.12.2026, 12:44 - 08.12.2026, 13:50');
+  expect(formatSessionWindowFull('2026-12-08T11:44:00Z', null, { timeZone: 'Europe/Warsaw' }))
+    .toBe('08.12.2026, 12:44 - -');
+});
+
+test('trend bucket labels are numeric and locale ordered, never the raw API date', async () => {
+  expect(formatBucketAxis('2026-12-08', 'day')).toBe('08.12');
+  expect(formatBucketAxis('2026-12-08T00:00:00Z', 'week')).toBe('08.12');
+  expect(formatBucketFull('2026-12-08', 'day')).toBe('08.12.2026');
+  expect(formatBucketAxis('2026-12-01', 'month')).toBe('12.2026');
+  expect(formatBucketFull('2026-12-01', 'month')).toBe('12.2026');
+  await i18n.changeLanguage('en');
+  expect(formatBucketAxis('2026-12-08', 'day')).toBe('08/12');
+  expect(formatBucketAxis('2026-12-01', 'month')).toBe('12/2026');
+  await i18n.changeLanguage('pl');
+  expect(formatBucketAxis('garbage', 'day')).toBe('garbage');
 });

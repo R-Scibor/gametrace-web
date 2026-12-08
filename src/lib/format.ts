@@ -93,6 +93,21 @@ export function formatDateShort(iso: string, options?: FormatOptions): string {
   });
 }
 
+/** Numeric date with the year and no time, e.g. "08.12.2026". For single values outside lists. */
+export function formatDateFull(iso: string, options?: FormatOptions): string {
+  return new Date(iso).toLocaleDateString(locale(), {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    timeZone: options?.timeZone,
+  });
+}
+
+/** Compact date and time for a list cell, e.g. "08 gru, 12:44". */
+export function formatDateTimeShort(iso: string, options?: FormatOptions): string {
+  return `${formatDateShort(iso, options)}, ${formatTimeShort(iso, options)}`;
+}
+
 export function formatHeaderDate(options?: FormatOptions): string {
   return new Date()
     .toLocaleDateString(locale(), {
@@ -142,6 +157,50 @@ export function formatSessionWindow(
   const endTime = formatTimeShort(endIso, options);
   if (startDate === endDate) return `${startDate}, ${startTime} - ${endTime}`;
   return `${startDate}, ${startTime} - ${endDate}, ${endTime}`;
+}
+
+/** The full numeric window of a session, for places that are not a list row. */
+export function formatSessionWindowFull(
+  startIso: string,
+  endIso: string | null,
+  options?: FormatOptions,
+): string {
+  if (!endIso) return `${formatDate(startIso, options)} - ${EMPTY_VALUE}`;
+  return `${formatDate(startIso, options)} - ${formatDate(endIso, options)}`;
+}
+
+/**
+ * Chart axis label for a trend bucket. `bucketStart` is an API date such as "2026-12-08"
+ * (a calendar day, so no timezone shift applies). Days and weeks show day and month in the
+ * locale's numeric order ("08.12", "08/12"), months show month and year ("12.2026").
+ */
+export function formatBucketAxis(bucketStart: string, granularity: 'day' | 'week' | 'month'): string {
+  const date = bucketDate(bucketStart);
+  if (!date) return bucketStart;
+  return date.toLocaleDateString(
+    locale(),
+    granularity === 'month'
+      ? { month: '2-digit', year: 'numeric', timeZone: 'UTC' }
+      : { day: '2-digit', month: '2-digit', timeZone: 'UTC' },
+  );
+}
+
+/** Tooltip label for a trend bucket: the full date, or month and year for monthly data. */
+export function formatBucketFull(bucketStart: string, granularity: 'day' | 'week' | 'month'): string {
+  const date = bucketDate(bucketStart);
+  if (!date) return bucketStart;
+  return date.toLocaleDateString(
+    locale(),
+    granularity === 'month'
+      ? { month: '2-digit', year: 'numeric', timeZone: 'UTC' }
+      : { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' },
+  );
+}
+
+function bucketDate(bucketStart: string): Date | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(bucketStart);
+  if (!m) return null;
+  return new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
 }
 
 export function formatPeriodDelta(total: number, previous: number): string | null {

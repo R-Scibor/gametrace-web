@@ -26,7 +26,7 @@ import { Heatmap } from './Heatmap';
 import { BarList } from '../charts/BarList';
 import { GameRankingTable } from '../charts/GameRankingTable';
 import { TrendChart } from '../charts/TrendChart';
-import { formatDuration } from '../../lib/format';
+import { formatBucketAxis, formatBucketFull, formatDuration } from '../../lib/format';
 import { ErrorBanner, Panel, Skeleton } from '../ui';
 import panelStyles from './Panels.module.css';
 
@@ -101,15 +101,12 @@ function trendPanelTitle(granularity?: TrendGranularity): string {
   return i18n.t('analytics:panels.trendWeekly');
 }
 
-function formatTrendLabel(bucketStart: string, granularity: TrendGranularity): string {
-  if (granularity === 'month') return bucketStart.slice(0, 7);
-  return bucketStart.slice(5, 10);
-}
-
 function trendChartData(trend: TrendResponse) {
   return trend.buckets.map((b) => ({
-    label: formatTrendLabel(b.bucket_start, trend.granularity),
+    label: formatBucketAxis(b.bucket_start, trend.granularity),
+    fullLabel: formatBucketFull(b.bucket_start, trend.granularity),
     value: Math.round((b.total_seconds / 3600) * 10) / 10,
+    seconds: b.total_seconds,
   }));
 }
 
