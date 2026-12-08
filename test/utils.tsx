@@ -1,6 +1,11 @@
 import React from 'react';
 import { render, renderHook } from '@testing-library/react';
-import { MemoryRouter, Routes } from 'react-router-dom';
+import {
+  createMemoryRouter,
+  createRoutesFromElements,
+  MemoryRouter,
+  RouterProvider,
+} from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useAuthStore } from '../src/store/authStore';
 import { clearScheduledDeletion } from '../src/lib/accountDeletion';
@@ -93,13 +98,16 @@ export function renderAppRoutes(
 ) {
   if (authenticated) seedAuth();
   const client = createTestQueryClient();
+  // A data router, like the app, so `useBlocker` works in tests.
+  const router = createMemoryRouter(createRoutesFromElements(<>{routes}</>), {
+    initialEntries: [route],
+  });
   return {
     queryClient: client,
+    router,
     ...render(
       <QueryClientProvider client={client}>
-        <MemoryRouter initialEntries={[route]}>
-          <Routes>{routes}</Routes>
-        </MemoryRouter>
+        <RouterProvider router={router} useTransitions={false} />
       </QueryClientProvider>,
     ),
   };
