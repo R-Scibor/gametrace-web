@@ -14,6 +14,8 @@ const AUTHOR = {
   '@type': 'Person',
   '@id': AUTHOR_ID,
   name: 'Rafał Ścibor',
+  url: 'https://rscibor.dev',
+  sameAs: ['https://github.com/R-Scibor'],
 } as const;
 
 const FREE_OFFER = {

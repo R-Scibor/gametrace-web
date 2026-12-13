@@ -19,6 +19,12 @@ describe('structuredData', () => {
     expect(nodes.map((n) => n['@type'])).toEqual(['WebSite', 'SoftwareApplication', 'Person']);
     expect(nodes[1].operatingSystem).toBe('Web, Android');
     expect((nodes[1].offers as Record<string, unknown>).price).toBe('0');
+    expect(nodes[2]).toMatchObject({
+      '@type': 'Person',
+      name: 'Rafał Ścibor',
+      url: 'https://rscibor.dev',
+      sameAs: ['https://github.com/R-Scibor'],
+    });
   });
 
   it('builds valid Android SoftwareApplication + BreadcrumbList for /download/', () => {
