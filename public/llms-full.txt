@@ -2,7 +2,7 @@
 
 > GameTrace is a free, personal, non-commercial game session tracking and analytics platform built for Web and Android. It automatically logs PC gaming sessions via Discord Rich Presence, supports voice-to-session capture for console or offline play, and pairs a shared IGDB game catalog with deep desktop analytics.
 
-- **Canonical URL**: https://gametrace.rscibor.dev/welcome
+- **Canonical URL**: https://gametrace.rscibor.dev/
 - **Maintainer**: Rafał Ścibor
 - **Languages**: English (`en`) and Polish (`pl`)
 - **Pricing**: Free (non-commercial side project, self-hostable)
@@ -87,7 +87,7 @@ Full GDPR notice: https://gametrace.rscibor.dev/privacy
 
 ## 7. Public URLs
 
-- https://gametrace.rscibor.dev/welcome — Landing page & feature overview
+- https://gametrace.rscibor.dev/ — Landing page & feature overview
 - https://gametrace.rscibor.dev/download/ — Android APK download hub & installation guide
 - https://gametrace.rscibor.dev/faq — Searchable FAQ knowledge base (38 questions across 9 categories covering Discord tracking, voice, library, analytics, conflicts, Android APK, comparisons, and privacy)
 - https://gametrace.rscibor.dev/privacy — GDPR privacy policy (English & Polish)

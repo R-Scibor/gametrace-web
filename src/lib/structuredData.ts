@@ -60,7 +60,7 @@ function formatFaqAnswer(q: FaqQuestionData): string {
 }
 
 export function buildWelcomeJsonLd(): JsonLdGraph {
-  const welcomeUrl = buildCanonicalUrl('/welcome');
+  const welcomeUrl = buildCanonicalUrl('/');
   return {
     '@context': 'https://schema.org',
     '@graph': [
@@ -121,7 +121,7 @@ export function buildDownloadJsonLd(): JsonLdGraph {
         author: AUTHOR,
       },
       buildBreadcrumbs([
-        { name: SITE_NAME, path: '/welcome' },
+        { name: SITE_NAME, path: '/' },
         { name: 'Download Android App', path: '/download/' },
       ]),
     ],
@@ -157,7 +157,7 @@ export function buildFaqJsonLd(
         mainEntity,
       },
       buildBreadcrumbs([
-        { name: SITE_NAME, path: '/welcome' },
+        { name: SITE_NAME, path: '/' },
         { name: 'Frequently Asked Questions', path: '/faq' },
       ]),
     ],
@@ -180,7 +180,7 @@ export function buildPrivacyJsonLd(): JsonLdGraph {
         isPartOf: { '@id': WEBSITE_ID },
       },
       buildBreadcrumbs([
-        { name: SITE_NAME, path: '/welcome' },
+        { name: SITE_NAME, path: '/' },
         { name: 'Privacy Policy', path: '/privacy' },
       ]),
     ],

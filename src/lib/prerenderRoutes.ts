@@ -36,12 +36,12 @@ export interface PrerenderRoute {
 
 export const PRERENDER_ROUTES: readonly PrerenderRoute[] = [
   {
-    path: '/welcome',
-    outputFile: 'welcome.html',
+    path: '/',
+    outputFile: 'landing.html',
     meta: {
       title: enSeo.welcome.title,
       description: enSeo.welcome.description,
-      canonicalUrl: buildCanonicalUrl('/welcome'),
+      canonicalUrl: buildCanonicalUrl('/'),
       ogImageAlt: enSeo.ogImageAlt,
     },
     jsonLd: buildWelcomeJsonLd(),

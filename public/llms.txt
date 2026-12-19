@@ -15,7 +15,7 @@
 
 ## Public Pages
 
-- [Overview & Features](https://gametrace.rscibor.dev/welcome): Product overview, automated Discord tracking, analytics preview, and getting started guide
+- [Overview & Features](https://gametrace.rscibor.dev/): Product overview, automated Discord tracking, analytics preview, and getting started guide
 - [Download Android App](https://gametrace.rscibor.dev/download/): Official Android APK download hub with QR handoff and installation steps
 - [Frequently Asked Questions](https://gametrace.rscibor.dev/faq): Full knowledge base covering Discord setup, voice sessions, IGDB metadata, 409 conflict handling, APK installation, and troubleshooting
 - [Privacy Policy](https://gametrace.rscibor.dev/privacy): Full GDPR data handling notice, retention table, third-party processors, and account deletion process

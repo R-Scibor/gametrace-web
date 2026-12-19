@@ -1,10 +1,11 @@
 User-agent: *
-Allow: /welcome
+Allow: /
 Allow: /download/
 Allow: /faq
 Allow: /privacy
 Allow: /llms.txt
 Allow: /llms-full.txt
+Disallow: /app
 Disallow: /api/
 Disallow: /covers/
 Disallow: /admin

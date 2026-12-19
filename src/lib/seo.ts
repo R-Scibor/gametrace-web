@@ -11,7 +11,7 @@ export const DEFAULT_SEO = {
   title: 'GameTrace | Automatic Game Session Tracker & Analytics',
   description:
     'Track gaming sessions automatically via Discord Rich Presence. Voice logging, IGDB library, activity heatmaps, and analytics on Web and Android.',
-  canonicalPath: '/welcome',
+  canonicalPath: '/',
   ogImageAlt: 'GameTrace web dashboard showing gaming session analytics and activity heatmap',
 } as const;
 
