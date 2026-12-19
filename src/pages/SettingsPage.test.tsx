@@ -226,7 +226,7 @@ it('lands on the deletion-scheduled screen with the purge date, not /welcome, af
         <Route path="/settings" element={<SettingsPage />} />
       </Route>
       <Route path="/account/deletion-scheduled" element={<DeletionScheduledPage />} />
-      <Route path="/welcome" element={<p>welcome page</p>} />
+      <Route path="/" element={<p>welcome page</p>} />
     </>,
     { route: '/settings' },
   );

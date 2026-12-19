@@ -41,7 +41,7 @@ test('PrivacyPage is public and renders the full PL notice', () => {
   expect(container.textContent).toContain('Administratorem danych osobowych');
   expect(screen.getByRole('link', { name: /strona główna/i })).toHaveAttribute(
     'href',
-    '/welcome',
+    '/',
   );
 });
 

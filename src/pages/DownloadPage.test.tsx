@@ -25,7 +25,7 @@ test('DownloadPage renders hub title, install help, and welcome CTA', async () =
   expect(screen.getByText(/jak zainstalować/i)).toBeInTheDocument();
   expect(screen.getByRole('link', { name: /zobacz gametrace w przeglądarce/i })).toHaveAttribute(
     'href',
-    '/welcome',
+    '/',
   );
   expect(screen.getByRole('contentinfo')).toBeInTheDocument();
 
@@ -72,7 +72,7 @@ test('DownloadPage shows dashboard link when authenticated', async () => {
     authenticated: true,
   });
 
-  expect(screen.getByRole('link', { name: /przejdź do dashboard/i })).toHaveAttribute('href', '/');
+  expect(screen.getByRole('link', { name: /przejdź do dashboard/i })).toHaveAttribute('href', '/app');
 });
 
 test('DownloadPage renders version when health reports a release', async () => {

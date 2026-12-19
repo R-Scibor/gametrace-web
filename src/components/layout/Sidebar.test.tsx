@@ -24,7 +24,7 @@ test('Sidebar brand links to welcome page', () => {
   renderWithProviders(<Sidebar />, { authenticated: true });
   expect(screen.getByRole('link', { name: 'Strona powitalna GameTrace' })).toHaveAttribute(
     'href',
-    '/welcome',
+    '/',
   );
 });
 

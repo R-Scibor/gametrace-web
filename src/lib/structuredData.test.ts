@@ -37,7 +37,7 @@ describe('structuredData', () => {
 
     const crumbs = nodes[1].itemListElement as Array<{ position: number; item: string }>;
     expect(crumbs.map((c) => [c.position, c.item])).toEqual([
-      [1, 'https://gametrace.rscibor.dev/welcome'],
+      [1, 'https://gametrace.rscibor.dev/'],
       [2, 'https://gametrace.rscibor.dev/download/'],
     ]);
   });

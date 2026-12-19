@@ -96,7 +96,7 @@ describe('DeletionScheduledPage', () => {
     renderAppRoutes(
       <>
         {routes}
-        <Route path="/" element={<p>app shell</p>} />
+        <Route path="/app" element={<p>app shell</p>} />
       </>,
       { route: '/account/deletion-scheduled', authenticated: false },
     );

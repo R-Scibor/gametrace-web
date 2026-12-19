@@ -33,7 +33,7 @@ const SAMPLE_TEMPLATE = `<!doctype html>
 describe('prerenderRoutes', () => {
   it('defines the 4 canonical indexable public routes with clean output paths', () => {
     expect(PRERENDER_ROUTES.map((r) => [r.path, r.outputFile, r.meta.canonicalUrl])).toEqual([
-      ['/welcome', 'welcome.html', 'https://gametrace.rscibor.dev/welcome'],
+      ['/', 'landing.html', 'https://gametrace.rscibor.dev/'],
       ['/download/', 'download/index.html', 'https://gametrace.rscibor.dev/download/'],
       ['/faq', 'faq.html', 'https://gametrace.rscibor.dev/faq'],
       ['/privacy', 'privacy.html', 'https://gametrace.rscibor.dev/privacy'],
@@ -101,7 +101,7 @@ describe('prerenderRoutes', () => {
 
   it('renders all 4 public routes to English static HTML without SSR placeholder regressions', async () => {
     const expectations: Array<[string, RegExp]> = [
-      ['/welcome', /Every hour you play, tracked for you/i],
+      ['/', /Every hour you play, tracked for you/i],
       ['/download/', /Download the app/i],
       ['/faq', /Frequently Asked Questions/i],
       ['/privacy', /Privacy policy/i],

@@ -272,7 +272,7 @@ test('SessionFormPage discard sends DELETE not PATCH', async () => {
   renderAppRoutes(
     <>
       <Route path="/sessions/:id/edit" element={<SessionFormPage />} />
-      <Route path="/" element={<div>Dashboard</div>} />
+      <Route path="/app" element={<div>Dashboard</div>} />
     </>,
     { route: '/sessions/2/edit' },
   );
@@ -305,7 +305,7 @@ test('untouched create prefill posts and does not show a future-end error', asyn
   renderAppRoutes(
     <>
       <Route path="/sessions/new" element={<SessionFormPage />} />
-      <Route path="/" element={<div>Dashboard</div>} />
+      <Route path="/app" element={<div>Dashboard</div>} />
     </>,
     { route: '/sessions/new' },
   );
@@ -398,7 +398,7 @@ test('create ending six minutes ahead is blocked and four minutes ahead posts Z'
   renderAppRoutes(
     <>
       <Route path="/sessions/new" element={<SessionFormPage />} />
-      <Route path="/" element={<div>Dashboard</div>} />
+      <Route path="/app" element={<div>Dashboard</div>} />
     </>,
     { route: '/sessions/new' },
   );
@@ -452,7 +452,7 @@ test('ERROR older than 30 days with a one hour end still patches', async () => {
   renderAppRoutes(
     <>
       <Route path="/sessions/:id/edit" element={<SessionFormPage />} />
-      <Route path="/" element={<div>Dashboard</div>} />
+      <Route path="/app" element={<div>Dashboard</div>} />
     </>,
     { route: '/sessions/2/edit' },
   );

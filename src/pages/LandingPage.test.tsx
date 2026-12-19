@@ -13,7 +13,7 @@ beforeEach(() => {
 });
 
 test('LandingPage renders ecosystem gateway sections', async () => {
-  renderAppRoutes(<Route path="/welcome" element={<LandingPage />} />, { route: '/welcome', authenticated: false });
+  renderAppRoutes(<Route path="/" element={<LandingPage />} />, { route: '/', authenticated: false });
 
   expect(screen.getByRole('heading', { level: 1, name: /każda godzina gry/i })).toBeInTheDocument();
   const baldurs = screen.getByRole('complementary', { name: /Baldur’s Gate 3/i });
@@ -61,7 +61,7 @@ test('LandingPage renders ecosystem gateway sections', async () => {
 test('LandingPage hides APK download when artifact is missing', async () => {
   server.use(http.get('/download/gametrace.apk', () => new HttpResponse(null, { status: 404 })));
 
-  renderAppRoutes(<Route path="/welcome" element={<LandingPage />} />, { route: '/welcome', authenticated: false });
+  renderAppRoutes(<Route path="/" element={<LandingPage />} />, { route: '/', authenticated: false });
 
   await waitFor(() => {
     const apkButtons = screen.getAllByRole('button', { name: /pobierz apk/i });
@@ -72,8 +72,8 @@ test('LandingPage hides APK download when artifact is missing', async () => {
 });
 
 test('LandingPage opens onboarding wizard from onboarding query param', async () => {
-  renderAppRoutes(<Route path="/welcome" element={<LandingPage />} />, {
-    route: '/welcome?onboarding=1',
+  renderAppRoutes(<Route path="/" element={<LandingPage />} />, {
+    route: '/?onboarding=1',
     authenticated: false,
   });
 
@@ -85,7 +85,7 @@ test('LandingPage opens onboarding wizard from onboarding query param', async ()
 
 test('LandingPage opens onboarding wizard from hero CTA', async () => {
   const user = userEvent.setup();
-  renderAppRoutes(<Route path="/welcome" element={<LandingPage />} />, { route: '/welcome', authenticated: false });
+  renderAppRoutes(<Route path="/" element={<LandingPage />} />, { route: '/', authenticated: false });
 
   await user.click(screen.getByRole('button', { name: /^Rozpocznij$/i }));
   const dialog = screen.getByRole('dialog');
@@ -95,7 +95,7 @@ test('LandingPage opens onboarding wizard from hero CTA', async () => {
 });
 
 test('LandingPage keeps start out of the steps section', () => {
-  renderAppRoutes(<Route path="/welcome" element={<LandingPage />} />, { route: '/welcome', authenticated: false });
+  renderAppRoutes(<Route path="/" element={<LandingPage />} />, { route: '/', authenticated: false });
 
   const stepsSection = document.getElementById('jak-zaczac');
   expect(stepsSection).not.toBeNull();
@@ -109,10 +109,10 @@ test('LandingPage navigates to login from platform card', async () => {
   const user = userEvent.setup();
   renderAppRoutes(
     <>
-      <Route path="/welcome" element={<LandingPage />} />
+      <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<div>Login Screen</div>} />
     </>,
-    { route: '/welcome', authenticated: false },
+    { route: '/', authenticated: false },
   );
 
   const platforms = document.getElementById('platformy');
@@ -124,7 +124,7 @@ test('LandingPage navigates to login from platform card', async () => {
 });
 
 test('LandingPage how to start and your data buttons use app button styling', () => {
-  renderAppRoutes(<Route path="/welcome" element={<LandingPage />} />, { route: '/welcome', authenticated: false });
+  renderAppRoutes(<Route path="/" element={<LandingPage />} />, { route: '/', authenticated: false });
 
   const stepsSection = document.getElementById('jak-zaczac');
   expect(stepsSection).not.toBeNull();
@@ -148,10 +148,10 @@ test('LandingPage keeps wizard as primary CTA when authenticated', async () => {
   const user = userEvent.setup();
   renderAppRoutes(
     <>
-      <Route path="/welcome" element={<LandingPage />} />
-      <Route path="/" element={<div>Dashboard</div>} />
+      <Route path="/" element={<LandingPage />} />
+      <Route path="/app" element={<div>Dashboard</div>} />
     </>,
-    { route: '/welcome', authenticated: true },
+    { route: '/', authenticated: true },
   );
 
   expect(screen.getAllByRole('button', { name: /^Rozpocznij$/i })).toHaveLength(1);
@@ -167,8 +167,8 @@ test('LandingPage translates feature preview cards when language is English', as
   await act(async () => {
     await i18n.changeLanguage('en');
   });
-  const { unmount } = renderAppRoutes(<Route path="/welcome" element={<LandingPage />} />, {
-    route: '/welcome',
+  const { unmount } = renderAppRoutes(<Route path="/" element={<LandingPage />} />, {
+    route: '/',
     authenticated: false,
   });
 
@@ -218,8 +218,8 @@ test('LandingPage translates feature preview cards when language is English', as
 
 test('LandingPage header segmented language toggle switches language', async () => {
   const user = userEvent.setup();
-  const { unmount } = renderAppRoutes(<Route path="/welcome" element={<LandingPage />} />, {
-    route: '/welcome',
+  const { unmount } = renderAppRoutes(<Route path="/" element={<LandingPage />} />, {
+    route: '/',
     authenticated: false,
   });
 

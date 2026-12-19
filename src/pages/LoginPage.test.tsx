@@ -18,7 +18,7 @@ function renderLogin(route = '/login') {
       <MemoryRouter initialEntries={[route]}>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
-          <Route path="/" element={<div>Home Page</div>} />
+          <Route path="/app" element={<div>Home Page</div>} />
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
@@ -33,7 +33,7 @@ test('LoginPage title links to welcome page', () => {
   renderLogin();
   expect(screen.getByRole('link', { name: 'Strona powitalna GameTrace' })).toHaveAttribute(
     'href',
-    '/welcome',
+    '/',
   );
 });
 
@@ -49,7 +49,7 @@ test('LoginPage renders link code form by default', () => {
   expect(screen.getByText('/login')).toBeInTheDocument();
   expect(screen.getByRole('link', { name: /konfiguracji na stronie powitalnej/i })).toHaveAttribute(
     'href',
-    '/welcome?onboarding=1',
+    '/?onboarding=1',
   );
 });
 
@@ -79,9 +79,9 @@ test('LoginPage reaches protected home through ProtectedRoute', async () => {
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route element={<ProtectedRoute />}>
-            <Route path="/" element={<div>Dashboard Home</div>} />
+            <Route path="/app" element={<div>Dashboard Home</div>} />
           </Route>
-          <Route path="/welcome" element={<div>Welcome Page</div>} />
+          <Route path="/" element={<div>Welcome Page</div>} />
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
@@ -112,7 +112,7 @@ test('sends a scheduled account to the blocking screen instead of the dashboard'
   renderAppRoutes(
     <>
       <Route path="/login" element={<LoginPage />} />
-      <Route path="/" element={<p>dashboard</p>} />
+      <Route path="/app" element={<p>dashboard</p>} />
       <Route path="/account/pending-deletion" element={<p>blocking screen</p>} />
     </>,
     { route: '/login', authenticated: false },

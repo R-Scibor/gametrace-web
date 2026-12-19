@@ -26,8 +26,8 @@ function renderAdminRoute() {
     <QueryClientProvider client={createTestQueryClient()}>
       <MemoryRouter initialEntries={['/admin']}>
         <Routes>
-          <Route path="/" element={<div data-testid="home">Home</div>} />
-          <Route path="/welcome" element={<div data-testid="welcome">Welcome</div>} />
+          <Route path="/app" element={<div data-testid="home">Home</div>} />
+          <Route path="/" element={<div data-testid="welcome">Welcome</div>} />
           <Route element={<AdminRoute />}>
             <Route path="/admin" element={<div data-testid="admin">Admin</div>} />
           </Route>

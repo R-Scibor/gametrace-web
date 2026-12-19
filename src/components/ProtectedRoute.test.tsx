@@ -13,26 +13,26 @@ beforeEach(() => {
 const routes = (
   <>
     <Route element={<ProtectedRoute />}>
-      <Route path="/" element={<p>dashboard</p>} />
+      <Route path="/app" element={<p>dashboard</p>} />
     </Route>
-    <Route path="/welcome" element={<p>welcome</p>} />
+    <Route path="/" element={<p>welcome</p>} />
     <Route path="/account/pending-deletion" element={<p>blocking screen</p>} />
   </>
 );
 
 describe('ProtectedRoute', () => {
-  it('sends unauthenticated users to /welcome', () => {
-    renderAppRoutes(routes, { route: '/', authenticated: false });
+  it('sends unauthenticated users to /', () => {
+    renderAppRoutes(routes, { route: '/app', authenticated: false });
     expect(screen.getByText('welcome')).toBeInTheDocument();
   });
 
   it('renders the app for a normal authenticated user', () => {
-    renderAppRoutes(routes, { route: '/', authenticated: true });
+    renderAppRoutes(routes, { route: '/app', authenticated: true });
     expect(screen.getByText('dashboard')).toBeInTheDocument();
   });
 
   it('sends a scheduled account to the blocking screen', () => {
-    renderAppRoutes(routes, { route: '/', authenticated: true });
+    renderAppRoutes(routes, { route: '/app', authenticated: true });
     act(() => {
       useAuthStore.getState().setPendingDeletion(fixtures.pendingDeletion);
     });
@@ -42,7 +42,7 @@ describe('ProtectedRoute', () => {
 
   it('checks auth before pendingDeletion', () => {
     useAuthStore.setState({ pendingDeletion: fixtures.pendingDeletion });
-    renderAppRoutes(routes, { route: '/', authenticated: false });
+    renderAppRoutes(routes, { route: '/app', authenticated: false });
     expect(screen.getByText('welcome')).toBeInTheDocument();
   });
 });

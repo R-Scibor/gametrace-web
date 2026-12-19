@@ -16,8 +16,8 @@ const pending = { ...fixtures.pendingDeletion, days_left: 4 };
 const routes = (
   <>
     <Route path="/account/pending-deletion" element={<PendingDeletionPage />} />
-    <Route path="/" element={<p>dashboard</p>} />
-    <Route path="/welcome" element={<p>welcome</p>} />
+    <Route path="/app" element={<p>dashboard</p>} />
+    <Route path="/" element={<p>welcome</p>} />
   </>
 );
 
@@ -79,13 +79,13 @@ describe('PendingDeletionPage', () => {
     expect(useToastStore.getState().toasts[0].message).toBe('To konto nie jest zaplanowane do usunięcia.');
   });
 
-  it('redirects to / when nothing is scheduled', () => {
+  it('redirects to /app when nothing is scheduled', () => {
     useAuthStore.getState().login('t', { discordId: '123', username: 'testuser' }, false, null);
     renderAppRoutes(routes, { route: '/account/pending-deletion', authenticated: false });
     expect(screen.getByText('dashboard')).toBeInTheDocument();
   });
 
-  it('redirects to /welcome when signed out', () => {
+  it('redirects to / when signed out', () => {
     renderAppRoutes(routes, { route: '/account/pending-deletion', authenticated: false });
     expect(screen.getByText('welcome')).toBeInTheDocument();
   });

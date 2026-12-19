@@ -17,7 +17,7 @@ describe('NotFoundPage', () => {
     expect(screen.getByText('Ten adres nie istnieje albo został przeniesiony.')).toBeInTheDocument();
     const link = screen.getByRole('link', { name: 'Przejdź do Dashboardu' });
     expect(link).toBeInTheDocument();
-    expect(link).toHaveAttribute('href', '/');
+    expect(link).toHaveAttribute('href', '/app');
     expect(document.title).toBe('Nie znaleziono strony | GameTrace');
   });
 
@@ -29,7 +29,7 @@ describe('NotFoundPage', () => {
     expect(screen.getByText('This address does not exist or was moved.')).toBeInTheDocument();
     const link = screen.getByRole('link', { name: 'Go to dashboard' });
     expect(link).toBeInTheDocument();
-    expect(link).toHaveAttribute('href', '/');
+    expect(link).toHaveAttribute('href', '/app');
     expect(document.title).toBe('Page not found | GameTrace');
   });
 });

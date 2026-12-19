@@ -24,7 +24,7 @@ function renderCallback(search: string) {
   return renderWithProviders(
     <Routes>
       <Route path="/auth/discord/callback" element={<DiscordCallbackPage />} />
-      <Route path="/" element={<p>DASHBOARD</p>} />
+      <Route path="/app" element={<p>DASHBOARD</p>} />
       <Route path="/account/pending-deletion" element={<p>PENDING</p>} />
     </Routes>,
     { route: `/auth/discord/callback${search}` },
