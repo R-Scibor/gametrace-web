@@ -62,7 +62,7 @@ export function DeletionScheduledPage() {
   // logging in to cancel. Someone holding a live token belongs on the gated
   // side of the app, not on a dead-token screen telling them to sign in.
   if (alreadyConsumed && isAuthenticated) {
-    return <Navigate to="/" replace />;
+    return <Navigate to="/app" replace />;
   }
 
   return (
@@ -83,7 +83,7 @@ export function DeletionScheduledPage() {
 
         <div className={styles.actions}>
           <Link to="/login" className={styles.primaryLink}>{t('scheduled.loginCta')}</Link>
-          <Link to="/welcome" className={styles.secondaryLink}>{t('scheduled.homeCta')}</Link>
+          <Link to="/" className={styles.secondaryLink}>{t('scheduled.homeCta')}</Link>
         </div>
       </div>
     </div>

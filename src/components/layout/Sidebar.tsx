@@ -105,7 +105,7 @@ const LogoutIcon = icon(
 );
 
 const reviewNav = [
-  { path: '/', labelKey: 'nav.dashboard' as const, icon: DashboardIcon },
+  { path: '/app', labelKey: 'nav.dashboard' as const, icon: DashboardIcon },
   { path: '/library', labelKey: 'nav.library' as const, icon: LibraryIcon },
   { path: '/analytics', labelKey: 'nav.analytics' as const, icon: AnalyticsIcon },
 ];
@@ -131,7 +131,7 @@ function NavItem({ path, label, icon }: { path: string; label: string; icon: Rea
   return (
     <NavLink
       to={path}
-      end={path === '/'}
+      end={path === '/app'}
       // Below 1100px the label is hidden and only the icon shows, so the link keeps
       // its name for screen readers and gets a hover tooltip.
       aria-label={label}
@@ -230,7 +230,7 @@ export function Sidebar({ id, open = false, onClose }: SidebarProps = {}) {
       onKeyDown={handleKeyDown}
     >
       <div className={styles.brandRow}>
-        <Link to="/welcome" className={styles.brand} aria-label={t('nav.homeAria')}>
+        <Link to="/" className={styles.brand} aria-label={t('nav.homeAria')}>
           <img src="/splash-icon.png" alt="" className={styles.logoMark} width={64} height={64} />
           <span className={styles.wordmark}>GAMETRACE</span>
         </Link>

@@ -38,15 +38,15 @@ export function PendingDeletionPage() {
         type: result === 'cancelled' ? 'success' : 'info',
         message: result === 'cancelled' ? t('pending.cancelled') : t('pending.notScheduled'),
       });
-      navigate('/', { replace: true });
+      navigate('/app', { replace: true });
     },
     onError: () => {
       pushToast({ type: 'error', message: t('pending.cancelFailed') });
     },
   });
 
-  if (!isAuthenticated) return <Navigate to="/welcome" replace />;
-  if (!pendingDeletion) return <Navigate to="/" replace />;
+  if (!isAuthenticated) return <Navigate to="/" replace />;
+  if (!pendingDeletion) return <Navigate to="/app" replace />;
 
   const caveats = listOf(t('pending.caveats', { returnObjects: true }));
 

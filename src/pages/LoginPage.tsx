@@ -27,7 +27,7 @@ export function LoginPage() {
   const currentLanguage = (i18n.resolvedLanguage?.startsWith('en') ? 'en' : 'pl') as Language;
 
   if (isAuthenticated) {
-    return <Navigate to={pendingDeletion ? '/account/pending-deletion' : '/'} replace />;
+    return <Navigate to={pendingDeletion ? '/account/pending-deletion' : '/app'} replace />;
   }
 
   const canSubmit = !loading && isCompleteLinkCode(code);
@@ -132,7 +132,7 @@ export function LoginPage() {
         <main className={styles.loginContainer}>
           {/* Wordmark Header */}
           <div className={styles.wordmarkHeader}>
-            <Link to="/welcome" className={styles.brandLink} aria-label={t('homeAria')}>
+            <Link to="/" className={styles.brandLink} aria-label={t('homeAria')}>
               <img
                 src="/logo-icon.png"
                 alt=""
@@ -225,7 +225,7 @@ export function LoginPage() {
             </ol>
             <p className={styles.helperNote}>
               {t('helperNoteBefore')}{' '}
-              <Link to="/welcome?onboarding=1" className={styles.helperLink}>
+              <Link to="/?onboarding=1" className={styles.helperLink}>
                 {t('helperNoteLink')}
               </Link>
               {t('helperNoteAfter')}

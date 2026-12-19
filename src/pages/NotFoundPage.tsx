@@ -17,7 +17,7 @@ export function NotFoundPage() {
         <h1 className={styles.title}>{t('notFound.title')}</h1>
         <p className={styles.lead}>{t('notFound.description')}</p>
         <div className={styles.actions}>
-          <Link to="/" className={styles.primaryLink}>
+          <Link to="/app" className={styles.primaryLink}>
             {t('notFound.dashboardCta')}
           </Link>
         </div>

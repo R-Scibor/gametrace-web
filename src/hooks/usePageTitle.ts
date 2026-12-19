@@ -6,7 +6,7 @@ export interface PageTitle {
 }
 
 const TITLE_KEYS: [test: (pathname: string) => boolean, key: string][] = [
-  [(p) => p === '/', 'dashboard'],
+  [(p) => p === '/app', 'dashboard'],
   [(p) => p === '/library', 'library'],
   [(p) => p.startsWith('/library/'), 'gameDetail'],
   [(p) => p === '/analytics', 'analytics'],

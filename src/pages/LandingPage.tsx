@@ -138,7 +138,7 @@ export function LandingPage() {
     };
   }, []);
 
-  const goToLogin = () => navigate(isAuthenticated ? '/' : '/login');
+  const goToLogin = () => navigate(isAuthenticated ? '/app' : '/login');
   const downloadApk = async () => {
     if (await isApkDownloadReady()) {
       window.location.assign(APK_DOWNLOAD_PATH);
@@ -153,7 +153,7 @@ export function LandingPage() {
       <PageMeta
         title={tSeo('welcome.title')}
         description={tSeo('welcome.description')}
-        canonicalPath="/welcome"
+        canonicalPath="/"
         ogImageAlt={tSeo('ogImageAlt')}
       />
       <div className={styles.grain} aria-hidden />
@@ -161,7 +161,7 @@ export function LandingPage() {
 
       <main className={styles.content}>
         <div className={styles.topBar}>
-          <Link to="/welcome" className={styles.topBarBrand} aria-label="GameTrace">
+          <Link to="/" className={styles.topBarBrand} aria-label="GameTrace">
             <img
               src="/logo-icon.png"
               alt=""
@@ -182,7 +182,7 @@ export function LandingPage() {
             <button
               type="button"
               className={styles.topBarLogin}
-              onClick={() => navigate(isAuthenticated ? '/' : '/login')}
+              onClick={() => navigate(isAuthenticated ? '/app' : '/login')}
             >
               {isAuthenticated ? t('topBar.dashboard') : t('topBar.login')}
               <span className={styles.topBarLoginArrow} aria-hidden>
@@ -663,7 +663,7 @@ export function LandingPage() {
       <footer className={styles.footer} role="contentinfo">
         <div className={styles.footerInner}>
           <div className={styles.footerLead}>
-            <Link to="/welcome" className={styles.footerBrand} aria-label="GameTrace">
+            <Link to="/" className={styles.footerBrand} aria-label="GameTrace">
               <img src="/logo-icon.png" alt="" width={43} height={24} />
               <span>
                 Game<span className={styles.topBarAccent}>Trace</span>
@@ -676,7 +676,7 @@ export function LandingPage() {
             <Link to="/download/" className={styles.footerLink}>
               {t('footer.download')}
             </Link>
-            <Link to={isAuthenticated ? '/' : '/login'} className={styles.footerLink}>
+            <Link to={isAuthenticated ? '/app' : '/login'} className={styles.footerLink}>
               {isAuthenticated ? t('topBar.dashboard') : t('footer.login')}
             </Link>
           </nav>

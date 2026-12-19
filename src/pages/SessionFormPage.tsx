@@ -245,7 +245,7 @@ function SessionForm() {
           start_time: new Date(startTime).toISOString(),
           end_time: new Date(endTime).toISOString(),
         },
-        { onSuccess: () => navigate('/') },
+        { onSuccess: () => navigate('/app') },
       );
     }
   };
@@ -439,7 +439,7 @@ function SessionForm() {
             deleteMut.mutate(sessionId, {
               onSuccess: () => {
                 setDeleteConfirmOpen(false);
-                navigate('/');
+                navigate('/app');
               },
             })
           }

@@ -50,7 +50,7 @@ export function PrivacyPage() {
       <div className={styles.content}>
         <header className={styles.header}>
           <div className={styles.headerTop}>
-            <Link to="/welcome" className={styles.backLink}>
+            <Link to="/" className={styles.backLink}>
               {t('backHome')}
             </Link>
             <div className={styles.langRow}>

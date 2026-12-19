@@ -35,7 +35,7 @@ export function DeleteAccountPage() {
       <main className={styles.content}>
         <header className={styles.header}>
           <div className={styles.headerTop}>
-            <Link to="/welcome" className={styles.backLink}>{t('public.backHome')}</Link>
+            <Link to="/" className={styles.backLink}>{t('public.backHome')}</Link>
             <LanguageSelect
               value={language}
               onChange={(lng) => setActiveLanguage(lng)}

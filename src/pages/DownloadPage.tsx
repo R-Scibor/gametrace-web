@@ -119,11 +119,11 @@ export function DownloadPage() {
                 {primaryLabel}
               </Button>
               {isAuthenticated ? (
-                <Link to="/" className={styles.secondaryLink}>
+                <Link to="/app" className={styles.secondaryLink}>
                   {t('goToDashboard')}
                 </Link>
               ) : (
-                <Link to="/welcome" className={styles.secondaryLink}>
+                <Link to="/" className={styles.secondaryLink}>
                   {t('seeInBrowser')}
                 </Link>
               )}

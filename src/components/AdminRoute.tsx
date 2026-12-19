@@ -7,7 +7,7 @@ export function AdminRoute() {
   const { data: profile, isPending } = useProfile();
 
   if (!isAuthenticated) {
-    return <Navigate to="/welcome" replace />;
+    return <Navigate to="/" replace />;
   }
 
   // The persisted isAdmin flag is only an optimistic hint for the sidebar, so
@@ -18,7 +18,7 @@ export function AdminRoute() {
   }
 
   if (!profile?.is_admin) {
-    return <Navigate to="/" replace />;
+    return <Navigate to="/app" replace />;
   }
 
   return <Outlet />;

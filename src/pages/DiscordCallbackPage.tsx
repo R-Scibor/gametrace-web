@@ -77,7 +77,7 @@ export function DiscordCallbackPage() {
   }, []);
 
   if (isAuthenticated) {
-    return <Navigate to={pendingDeletion ? '/account/pending-deletion' : '/'} replace />;
+    return <Navigate to={pendingDeletion ? '/account/pending-deletion' : '/app'} replace />;
   }
 
   const message = attempt.kind === 'error' ? attempt.message : exchangeError;

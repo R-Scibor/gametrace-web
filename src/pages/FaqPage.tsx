@@ -193,7 +193,7 @@ export function FaqPage() {
         <header className={styles.header}>
           <div className={styles.headerTop}>
             <Link
-              to={isAuthenticated ? '/' : '/welcome'}
+              to={isAuthenticated ? '/app' : '/'}
               className={styles.backLink}
             >
               {t('backHome')}

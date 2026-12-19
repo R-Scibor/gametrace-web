@@ -203,7 +203,7 @@ export function WelcomeOnboarding({
 
   const goToDashboard = () => {
     resetAndClose();
-    navigate('/');
+    navigate('/app');
   };
 
   const handleApkDownload = async () => {

@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AdminRoute } from './components/AdminRoute';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { AppLayout } from './components/layout/AppLayout';
@@ -49,12 +49,19 @@ function PageFallback() {
   );
 }
 
+function WelcomeRedirect() {
+  const { search, hash } = useLocation();
+  return <Navigate to={{ pathname: '/', search, hash }} replace />;
+}
+
 function App() {
   return (
     <Suspense fallback={<PageFallback />}>
       <Routes>
-        {/* Public — must stay outside ProtectedRoute (unauth -> /welcome) */}
-        <Route path="/welcome" element={<LandingPage />} />
+        {/* Public — must stay outside ProtectedRoute (unauth -> /) */}
+        <Route path="/" element={<LandingPage />} />
+        {/* Full-page /welcome is 301 -> / in nginx; redirect in-app hits too */}
+        <Route path="/welcome" element={<WelcomeRedirect />} />
         {/* Full-page /download is 301 -> /download/ in nginx; redirect in-app hits too */}
         <Route path="/download" element={<Navigate to="/download/" replace />} />
         <Route path="/download/" element={<DownloadPage />} />
@@ -67,7 +74,7 @@ function App() {
         <Route path="/account/pending-deletion" element={<PendingDeletionPage />} />
         <Route element={<ProtectedRoute />}>
           <Route element={<AppLayout />}>
-            <Route path="/" element={<DashboardPage />} />
+            <Route path="/app" element={<DashboardPage />} />
             <Route path="/library" element={<LibraryPage />} />
             <Route path="/library/:gameId" element={<GameDetailPage />} />
             <Route path="/analytics" element={<AnalyticsPage />} />
